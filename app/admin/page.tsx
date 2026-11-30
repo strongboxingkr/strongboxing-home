@@ -18,6 +18,41 @@ function sanitizeAlt(alt: string, fallback: string): string {
   return t;
 }
 
+type CheckStatus = "pending" | "yes" | "no" | "unknown";
+
+type SavedPost = {
+  path: string;
+  hasThumbnail: boolean;
+  publicStatus: CheckStatus;
+  sitemapStatus: CheckStatus;
+};
+
+async function checkPublishedPost(path: string): Promise<Pick<SavedPost, "publicStatus" | "sitemapStatus">> {
+  const options = { cache: "no-store", signal: AbortSignal.timeout(8000) } as const;
+  const [page, sitemap] = await Promise.allSettled([
+    fetch(path, options),
+    fetch("/sitemap.xml", options).then(async (response) => {
+      if (!response.ok) return "unknown";
+      const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+      if (xml.documentElement.localName !== "urlset") return "unknown";
+      const listed = Array.from(xml.getElementsByTagName("loc")).some((entry) => {
+        const href = entry.textContent?.trim();
+        return href && decodeURIComponent(new URL(href).pathname) === decodeURIComponent(path);
+      });
+      return listed ? "yes" : "no";
+    }),
+  ]);
+
+  return {
+    publicStatus: page.status === "fulfilled" && page.value.ok ? "yes" :
+      page.status === "fulfilled" && page.value.status === 404 ? "no" : "unknown",
+    sitemapStatus: sitemap.status === "fulfilled" ? sitemap.value : "unknown",
+  };
+}
+
+const publicStatusText = { pending: "공개 주소 확인 중", yes: "공개됨", no: "공개 주소를 찾을 수 없음", unknown: "공개 상태 확인 불가" };
+const sitemapStatusText = { pending: "사이트맵 확인 중", yes: "사이트맵 포함", no: "현재 사이트맵에 없음", unknown: "사이트맵 확인 불가" };
+
 function makeSlug(text: string) {
   return text
     .trim()
@@ -45,7 +80,6 @@ function getSeoChecks(title: string, description: string, slug: string, content:
     { label: "이미지 alt 1개 이상",  pass: imgWithAlt >= 1,                                    hint: `${imgWithAlt}개` },
     { label: "내부 링크 포함",       pass: hasInternalLink,                                    hint: hasInternalLink ? "있음" : "본문에 내부 링크 없음" },
     { label: "첫 문단 키워드 포함",  pass: hasKeyword,                                         hint: kw ? (hasKeyword ? `'${kw}' 포함` : `'${kw}' 없음`) : "키워드 미입력" },
-    { label: "공개 글 (sitemap 포함)", pass: true,                                             hint: "저장 시 자동 공개" },
   ];
 }
 
@@ -94,7 +128,7 @@ export default function AdminPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const [savedPost, setSavedPost] = useState<SavedPost | null>(null);
 
   const contentRef = useRef<HTMLTextAreaElement | null>(null);
   const editorRef = useRef<RichTextEditorHandle>(null);
@@ -377,33 +411,42 @@ export default function AdminPage() {
 
     setSaving(true);
 
-    const res = await fetch("/api/posts", {
-      method: editingId ? "PUT" : "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-      id: editingId,
-      title,
-      slug,
-      branch_name: branchName,
-      category,
-      description,
-      content,
-      thumbnail: thumbnail || null,
-      popup_start: supportsPopup ? popupStart || null : null,
-      popup_end: supportsPopup ? popupEnd || null : null,
-    }),
-    });
+    const path = `/blog/${encodeURIComponent(slug)}`;
+    try {
+      const res = await fetch("/api/posts", {
+        method: editingId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingId,
+          title,
+          slug,
+          branch_name: branchName,
+          category,
+          description,
+          content,
+          thumbnail: thumbnail || null,
+          popup_start: supportsPopup ? popupStart || null : null,
+          popup_end: supportsPopup ? popupEnd || null : null,
+        }),
+      });
 
-    setSaving(false);
-
-    if (!res.ok) {
-      alert("저장 실패 ㅠ slug가 중복일 수도 있어.");
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        alert(result?.message || "글을 저장하지 못했습니다.");
+        return;
+      }
+    } catch {
+      alert("저장 응답을 받지 못했습니다. 글 목록에서 저장 여부를 먼저 확인해 주세요.");
       return;
+    } finally {
+      setSaving(false);
     }
 
-    setSavedSlug(slug);
+    const saved = { path, hasThumbnail: Boolean(thumbnail.trim()), publicStatus: "pending", sitemapStatus: "pending" } as const;
+    setSavedPost(saved);
+    void checkPublishedPost(path).then((status) => {
+      setSavedPost((current) => current === saved ? { ...saved, ...status } : current);
+    });
 
     setEditingId(null);
     setKeyword("");
@@ -420,7 +463,7 @@ export default function AdminPage() {
   }
 
   function handleEdit(post: any) {
-    setSavedSlug(null);
+    setSavedPost(null);
     setEditingId(post.id);
     setTitle(post.title);
     setSlug(post.slug);
@@ -1183,8 +1226,8 @@ export default function AdminPage() {
               <div className="rounded-[28px] border border-emerald-200 bg-emerald-50 p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="font-bold text-emerald-800">SEO 발행 체크리스트</p>
-                  <span className={`text-sm font-black px-3 py-1 rounded-full ${passed === 10 ? "bg-emerald-500 text-white" : "bg-white text-emerald-700 border border-emerald-200"}`}>
-                    {passed} / 10
+                  <span className={`text-sm font-black px-3 py-1 rounded-full ${passed === checks.length ? "bg-emerald-500 text-white" : "bg-white text-emerald-700 border border-emerald-200"}`}>
+                    {passed} / {checks.length}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -1200,32 +1243,20 @@ export default function AdminPage() {
             );
           })()}
 
-          {/* 발행 후 할 일 */}
-          {savedSlug && (
-            <div className="rounded-[28px] border border-blue-200 bg-blue-50 p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="font-bold text-blue-800">🎉 발행 완료! 이제 이렇게 해주세요</p>
-                <button type="button" onClick={() => setSavedSlug(null)} className="text-xs text-blue-400 underline">닫기</button>
+          {savedPost && (
+            <div className="space-y-3 rounded-[28px] border border-blue-200 bg-blue-50 p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-bold text-blue-900">글을 저장했어요</p>
+                <button type="button" onClick={() => setSavedPost(null)} className="text-sm text-blue-700 underline">닫기</button>
               </div>
-              <div className="rounded-2xl bg-white border border-blue-100 p-3">
-                <p className="text-xs font-bold text-blue-600 mb-1">발행된 글 URL</p>
-                <a href={`/blog/${savedSlug}`} target="_blank" className="text-sm text-blue-700 underline break-all">
-                  https://strongboxing.kr/blog/{savedSlug}
-                </a>
-              </div>
-              <ol className="space-y-2">
-                {[
-                  "네이버 서치어드바이저 → 웹 페이지 수집 요청",
-                  "구글 서치콘솔 → 대표 글 색인 요청",
-                  "네이버 블로그 / 플레이스 / 인스타 / 당근 / 카카오맵에 글 또는 지점 링크 연결",
-                  "3~7일 뒤 site:strongboxing.kr 검색 확인",
-                ].map((task, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-blue-700">
-                    <span className="flex-shrink-0 font-black text-blue-400">{i + 1}.</span>
-                    {task}
-                  </li>
-                ))}
-              </ol>
+              <ul aria-live="polite" className="flex flex-wrap gap-2 text-sm font-medium text-blue-900">
+                <li className="rounded-full bg-white px-3 py-1">{publicStatusText[savedPost.publicStatus]}</li>
+                <li className="rounded-full bg-white px-3 py-1">{sitemapStatusText[savedPost.sitemapStatus]}</li>
+                <li className="rounded-full bg-white px-3 py-1">{savedPost.hasThumbnail ? "대표 사진 지정됨" : "대표 사진 미지정"}</li>
+              </ul>
+              <a href={savedPost.path} target="_blank" rel="noreferrer" className="inline-block text-sm text-blue-700 underline">
+                공개 글 열기
+              </a>
             </div>
           )}
 
@@ -1245,7 +1276,7 @@ export default function AdminPage() {
             {editingId && (
               <button
                 onClick={() => {
-                  setSavedSlug(null);
+                  setSavedPost(null);
                   setEditingId(null);
                   setTitle("");
                   setSlug("");
