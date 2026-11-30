@@ -63,7 +63,7 @@ const branches: Record<string, Branch> = {
     highlights: ["키즈 복싱", "여성 복싱", "평일 오전 10시부터", "토요일 운영"],
   },
   mokdong: {
-    directions: "목동역과 오목교역 사이에 있어요. 목동동로의 우방빌딩 4층으로 오시면 됩니다.",
+    directions: "양천구 목동(목5동)에 있어요. 이대목동병원 버스정류장 맞은편, 한가람고등학교 뒤편의 우방빌딩 4층으로 오시면 됩니다.",
     streetAddr: "목동 909-6 우방빌딩 4층",
     addressLocality: "양천구",
     addressRegion: "서울특별시",
