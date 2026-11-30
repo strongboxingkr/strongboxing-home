@@ -332,7 +332,7 @@ export default async function BranchPage({ params, searchParams }: { params: Pro
       label: branch.name + " 복싱 훈련 모습",
     }));
     const heroPhotos = slug === "yeongdeungpo"
-      ? [{ src: branch.image, label: "영등포점 체육관 내부" }]
+      ? [{ src: "/images/branches/yeongdeungpo-training.jpg", label: "스텝 박스로 체력 운동을 하는 영등포점 수업" }]
       : [
           ...featuredTraining,
           { src: mediaRoot + (isMokdong ? "/mokdong-main.jpg" : "/gym.jpg"), label: branch.name + " 체육관 내부" },

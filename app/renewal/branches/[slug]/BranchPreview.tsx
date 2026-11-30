@@ -95,17 +95,23 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             <p className="text-sm font-bold text-[#FF868F]">{branch.region}</p>
             <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight">{copy.heading}</h1>
             <p className="mt-4 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
-            <ul className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
-              {["초보 입문", slug === "mokdong" || slug === "sinjeong" ? "밤 12시까지" : "퇴근 후 복싱", slug === "mokdong" || slug === "sinjeong" ? "키즈·학생" : "학생 복싱"].map((tag) => <li key={tag} className="rounded bg-white/10 px-2 py-1">{tag}</li>)}
-            </ul>
-            <p className="mt-4 break-keep text-[15px] leading-relaxed text-zinc-200">{branch.hours.join(" · ")}<br />{copy.landmark} · <a href={phone} className="underline">주차 문의</a><br />운영시간 내 자유 방문 · 1개월 단위 등록</p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Link href={bookingLink("trial")} className={primary} prefetch={false}>{branch.name} 원데이 체험</Link>
-              <Link href={bookingLink("consultation")} className={secondary} prefetch={false}>{branch.name} 방문 상담</Link>
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-[#161618] px-3 py-3 text-sm leading-5 sm:px-4">
+              <dt className="font-semibold text-zinc-400">운영시간</dt>
+              <dd className="break-keep font-semibold text-white">
+                {branch.hours.map((hours) => <span key={hours} className="block">{hours.replace("–24:00", "–밤 12시")}</span>)}
+              </dd>
+              <dt className="font-semibold text-zinc-400">방문·입문</dt>
+              <dd className="break-keep text-zinc-100">운영시간 내 자유 방문 · 처음이면 기본 자세와 스텝부터</dd>
+              <dt className="font-semibold text-zinc-400">원데이 체험</dt>
+              <dd className="break-keep text-zinc-100"><strong className="text-white">30,000원</strong> 현장 결제 · 당일 등록 시 전액 차감</dd>
+            </dl>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href={bookingLink("trial")} className={primary} prefetch={false}>원데이 체험 예약</Link>
+              <Link href={bookingLink("consultation")} className={secondary} prefetch={false}>방문 상담 예약</Link>
             </div>
-            <p className="mt-3 text-sm leading-6 text-zinc-200">체험비 30,000원 현장결제 · 당일 등록 시 전액 차감<br />체험만 하고 돌아가셔도 괜찮습니다.</p>
+            <p className="mt-2 break-keep text-sm text-zinc-300">{copy.landmark} · <a href={phone} className="underline underline-offset-2">주차 문의</a></p>
           </div>
-          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className="hidden aspect-[4/3] w-full rounded-lg object-cover md:block" />}
+          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className="aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3]" />}
         </section>
 
         <Section title={branch.name + " 오시는 길과 운영시간"}>
