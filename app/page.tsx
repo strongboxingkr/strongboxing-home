@@ -308,7 +308,7 @@ export default async function HomePage() {
                     </div>
                     <div className="min-w-0 pl-4 sm:pl-6">
                       <dt className="text-xs font-semibold text-zinc-300 sm:text-sm">누적 회원</dt>
-                      <dd className="mt-1 whitespace-nowrap text-[clamp(1.65rem,4vw,2.5rem)] font-black leading-none tracking-tight text-white"><MemberCount total={2335} /></dd>
+                      <dd className="mt-1 whitespace-nowrap text-[clamp(1.65rem,4vw,2.5rem)] font-black leading-none tracking-tight text-white"><MemberCount total={2342} /></dd>
                     </div>
                   </dl>
                   <p className="flex flex-wrap gap-x-1.5 border-t border-white/15 pt-3 text-sm font-semibold text-zinc-300 xl:block xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
