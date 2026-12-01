@@ -54,7 +54,7 @@ const timeline = [
   ["40~50분", "샌드백과 마무리"],
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return <section className={card}><h2 className="mb-4 text-xl font-black">{title}</h2>{children}</section>;
 }
 
@@ -167,12 +167,12 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             {reviews.slice(0, 3).map((review) => <li key={review.id} className="rounded bg-white/5 p-3"><blockquote className={"line-clamp-4 " + body}>{review.content}</blockquote><p className="mt-2 text-xs text-zinc-400">{review.reviewer_name || "네이버 회원"}</p></li>)}
           </ul>}
           <a className={secondary + " mt-3"} href={branch.reviewUrl || branch.naverMap} target="_blank" rel="noreferrer">네이버 플레이스 후기</a>
-          {posts.length > 0 && <details className="mt-4"><summary className="cursor-pointer font-semibold">{branch.name} 활동기록과 블로그</summary><ul className="mt-3 space-y-3">
+          {posts.length > 0 && <details className="mt-4"><summary className="cursor-pointer font-semibold text-[#FF868F]">{branch.name} 활동기록과 블로그</summary><ul className="mt-3 space-y-3">
             {posts.map((post) => { const thumbnail = getThumb(post); return <li key={post.id}><Link href={"/blog/" + post.slug} className="flex items-center gap-3 text-sm hover:underline">{thumbnail && <img src={thumbnail} alt="" loading="lazy" className="size-12 rounded object-cover" />}{post.title}</Link></li>; })}
           </ul></details>}
         </Section>
 
-        {naverBlog && <Section title={branch.name + " 네이버 블로그"}>
+        {naverBlog && <Section title={<span className="text-[#03C75A]">{branch.name} 네이버 블로그</span>}>
           {naverBlog.posts.length > 0 && <ul className="divide-y divide-white/10">
             {naverBlog.posts.map(({ title, url, publishedAt }) => (
               <li key={url}>
@@ -185,7 +185,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
               </li>
             ))}
           </ul>}
-          <a className={secondary + " mt-3"} href={naverBlog.url} target="_blank" rel="noopener noreferrer">네이버 블로그에서 더 보기 ↗</a>
+          <a className={secondary + " mt-3"} href={naverBlog.url} target="_blank" rel="noopener noreferrer"><span className="text-[#03C75A]">네이버 블로그에서 더 보기 ↗</span></a>
         </Section>}
 
         <Section title="원데이 체험 50분">
