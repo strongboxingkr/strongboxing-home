@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: "스트롱복싱 | 지점 인스타그램" },
-  description: "스트롱복싱 각 지점 인스타그램 바로가기. 목동·신정·개봉·철산·영등포점.",
+  title: { absolute: "스트롱복싱 | 지점 안내" },
+  description: "스트롱복싱 각 지점 안내 및 방문 상담 예약. 목동·신정·개봉·철산·영등포점.",
   alternates: { canonical: "https://strongboxing.kr/links" },
   openGraph: {
-    title: "스트롱복싱 | 지점 인스타그램",
-    description: "스트롱복싱 각 지점 인스타그램 바로가기.",
+    title: "스트롱복싱 | 지점 안내",
+    description: "스트롱복싱 각 지점 안내 및 방문 상담 예약.",
     images: [{ url: "/og.png" }],
   },
 };
@@ -20,6 +20,13 @@ const links = [
     image: null,
   },
   {
+    type: "guide",
+    label: "스트롱복싱 처음 오세요?",
+    sub: "첫날 운동 순서와 초보자 코칭",
+    href: "/links/first-visit",
+    image: null,
+  },
+  {
     type: "site",
     label: "공식 홈페이지",
     sub: "strongboxing.kr",
@@ -29,36 +36,36 @@ const links = [
   {
     type: "branch",
     label: "개봉점",
-    sub: "@strongboxing_gaebong",
-    href: "https://www.instagram.com/strongboxing_gaebong",
+    sub: "지점 상세 보기",
+    href: "/gaebong",
     image: "/images/branches/gaebong.jpg",
   },
   {
     type: "branch",
     label: "신정점",
-    sub: "@strongboxing_sinjeong",
-    href: "https://www.instagram.com/strongboxing_sinjeong",
+    sub: "지점 상세 보기",
+    href: "/sinjeong",
     image: "/images/branches/sinjeong.jpg",
   },
   {
     type: "branch",
     label: "목동점",
-    sub: "@strongboxing_mokdong",
-    href: "https://www.instagram.com/strongboxing_mokdong",
+    sub: "지점 상세 보기",
+    href: "/mokdong",
     image: "/images/branches/mokdong.png",
   },
   {
     type: "branch",
     label: "철산점",
-    sub: "@strongboxing_cheolsan",
-    href: "https://www.instagram.com/strongboxing_cheolsan",
+    sub: "지점 상세 보기",
+    href: "/cheolsan",
     image: "/images/branches/cheolsan.jpg",
   },
   {
     type: "branch",
     label: "영등포점",
-    sub: "@stron_gboxinggym",
-    href: "https://www.instagram.com/stron_gboxinggym",
+    sub: "지점 상세 보기",
+    href: "/yeongdeungpo",
     image: "/images/branches/yeongdeungpo.jpg",
   },
 ];
@@ -79,8 +86,8 @@ export default function LinksPage() {
             STRONG<span className="text-[#FC5230]">BOXING</span>
           </h1>
           <p className="mt-1 text-sm text-zinc-400">처음이어도 괜찮습니다</p>
-          <p className="mt-1 text-sm text-zinc-400">선수 출신 지도진 · 서울 5개 지점</p>
-          <p className="mt-2 text-xs text-zinc-600">목동 · 신정 · 개봉 · 철산 · 영등포</p>
+          <p className="mt-1 text-sm text-zinc-400">선수 출신 지도진 · 서울·경기 5개 지점</p>
+          <p className="mt-2 text-xs text-zinc-400">목동 · 신정 · 개봉 · 철산 · 영등포</p>
         </div>
 
         {/* 링크 목록 */}
@@ -89,8 +96,8 @@ export default function LinksPage() {
             <a
               key={link.href}
               href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={link.type === "site" ? "_blank" : undefined}
+              rel={link.type === "site" ? "noopener noreferrer" : undefined}
               className="group flex items-center gap-4 overflow-hidden border border-white/10 bg-[#202126] px-5 py-4 transition hover:border-[#FC5230] hover:bg-[#2a2a2e]"
             >
               {/* 썸네일 or 아이콘 */}
@@ -103,8 +110,8 @@ export default function LinksPage() {
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-[#FC5230]/10">
-                    <span className="text-lg text-[#FC5230]">
-                      {link.type === "site" && link.label.includes("예약") ? "📅" : "🔗"}
+                    <span aria-hidden="true" className="text-lg text-[#FC5230]">
+                      {link.type === "guide" ? "🥊" : link.label.includes("예약") ? "📅" : "🔗"}
                     </span>
                   </div>
                 )}
@@ -113,7 +120,7 @@ export default function LinksPage() {
               {/* 텍스트 */}
               <div className="min-w-0 flex-1">
                 <p className="font-black tracking-tight">{link.label}</p>
-                <p className="text-xs text-zinc-500">{link.sub}</p>
+                <p className="text-xs text-zinc-400">{link.sub}</p>
               </div>
 
               {/* 화살표 */}
