@@ -111,7 +111,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             </div>
             <p className="mt-2 break-keep text-sm text-zinc-300">{copy.landmark} · <a href={phone} className="underline underline-offset-2">주차 문의</a></p>
           </div>
-          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className="aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3]" />}
+          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_12%]" : ""}`} />}
         </section>
 
         <Section title={branch.name + " 오시는 길과 운영시간"}>
