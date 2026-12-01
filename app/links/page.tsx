@@ -2,35 +2,21 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: { absolute: "스트롱복싱 | 지점 안내" },
-  description: "스트롱복싱 각 지점 안내 및 방문 상담 예약. 목동·신정·개봉·철산·영등포점.",
+  description: "스트롱복싱 각 지점 및 첫 방문 안내. 목동·신정·개봉·철산·영등포점.",
   alternates: { canonical: "https://strongboxing.kr/links" },
   openGraph: {
     title: "스트롱복싱 | 지점 안내",
-    description: "스트롱복싱 각 지점 안내 및 방문 상담 예약.",
+    description: "스트롱복싱 각 지점 및 첫 방문 안내.",
     images: [{ url: "/og.png" }],
   },
 };
 
 const links = [
   {
-    type: "site",
-    label: "방문 상담 예약",
-    sub: "strongboxing.kr/reservation",
-    href: "https://strongboxing.kr/reservation",
-    image: null,
-  },
-  {
     type: "guide",
     label: "스트롱복싱 처음 오세요?",
     sub: "첫날 운동 순서와 초보자 코칭",
     href: "/links/first-visit",
-    image: null,
-  },
-  {
-    type: "site",
-    label: "공식 홈페이지",
-    sub: "strongboxing.kr",
-    href: "https://strongboxing.kr",
     image: null,
   },
   {
@@ -68,6 +54,13 @@ const links = [
     href: "/yeongdeungpo",
     image: "/images/branches/yeongdeungpo.jpg",
   },
+  {
+    type: "site",
+    label: "공식 홈페이지",
+    sub: "strongboxing.kr",
+    href: "/",
+    image: null,
+  },
 ];
 
 export default function LinksPage() {
@@ -83,7 +76,7 @@ export default function LinksPage() {
             className="mb-4 h-20 w-20 rounded-full object-contain border border-white/10 bg-[#202126] p-3"
           />
           <h1 className="text-xl font-black tracking-tight">
-            STRONG<span className="text-[#FC5230]">BOXING</span>
+            STRONG<span className="text-[var(--sb-red)]">BOXING</span>
           </h1>
           <p className="mt-1 text-sm text-zinc-400">처음이어도 괜찮습니다</p>
           <p className="mt-1 text-sm text-zinc-400">선수 출신 지도진 · 서울·경기 5개 지점</p>
@@ -96,9 +89,7 @@ export default function LinksPage() {
             <a
               key={link.href}
               href={link.href}
-              target={link.type === "site" ? "_blank" : undefined}
-              rel={link.type === "site" ? "noopener noreferrer" : undefined}
-              className="group flex items-center gap-4 overflow-hidden border border-white/10 bg-[#202126] px-5 py-4 transition hover:border-[#FC5230] hover:bg-[#2a2a2e]"
+              className="group flex items-center gap-4 overflow-hidden border border-white/10 bg-[#202126] px-5 py-4 transition hover:border-[var(--sb-red)] hover:bg-[#2a2a2e]"
             >
               {/* 썸네일 or 아이콘 */}
               <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
@@ -109,9 +100,9 @@ export default function LinksPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#FC5230]/10">
-                    <span aria-hidden="true" className="text-lg text-[#FC5230]">
-                      {link.type === "guide" ? "🥊" : link.label.includes("예약") ? "📅" : "🔗"}
+                  <div className="flex h-full w-full items-center justify-center bg-[var(--sb-red)]/10">
+                    <span aria-hidden="true" className="text-lg text-[var(--sb-red)]">
+                      {link.type === "guide" ? "🥊" : "🔗"}
                     </span>
                   </div>
                 )}
