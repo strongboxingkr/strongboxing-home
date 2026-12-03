@@ -303,7 +303,7 @@ export default async function BranchPage({ params, searchParams }: { params: Pro
       FROM homepage_posts WHERE branch_name = ? ORDER BY created_at DESC LIMIT 5`, [branch.name])
       .then(([rows]) => rows).catch(() => []),
     db.query<(PreviewReel & RowDataPacket)[]>(`SELECT id, branch_name, title, aria_label, video_url, is_muted
-      FROM homepage_reels WHERE is_active = 1 AND branch_name = ? ORDER BY sort_order ASC, id DESC LIMIT 8`, [branch.name])
+      FROM homepage_reels WHERE is_active = 1 AND branch_name = ? ORDER BY sort_order ASC, id DESC`, [branch.name])
       .then(([rows]) => rows).catch(() => []),
     db.query<(PreviewReview & RowDataPacket)[]>(`SELECT id, reviewer_name, content, image_url, review_date
         FROM homepage_naver_reviews WHERE is_active = 1 AND branch_name = ? ORDER BY review_date DESC, id DESC`, [branch.name])

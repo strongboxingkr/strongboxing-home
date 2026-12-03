@@ -158,7 +158,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
 
         <Section title={branch.name + " 운동 영상과 회원 후기"}>
           <ul className="flex snap-x gap-3 overflow-x-auto pb-2">
-            {reels.slice(0, 4).map((reel) => <li key={reel.id} className="w-40 shrink-0 snap-start sm:w-52">
+            {reels.map((reel) => <li key={reel.id} className="w-40 shrink-0 snap-start sm:w-52">
               <VisibleClip src={reel.video_url} poster={reel.poster} fallbackSrc={"/videos/" + slug + "/001.mp4"} className="aspect-[4/5] w-full rounded bg-black object-cover" aria-label={reel.aria_label || reel.title} />
               <p className="mt-2 text-xs text-zinc-300">{reel.title}</p>
             </li>)}
