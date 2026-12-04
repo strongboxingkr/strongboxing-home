@@ -296,6 +296,15 @@ export default async function HomePage() {
                 </div>
                 <p className="mt-4 text-xs leading-5 text-[#B5B5BC]"><strong>원데이 체험 30,000원</strong> · 당일 등록 시 체험비 전액 차감<br />회원권 가격은 지점에 문의해 주세요.</p>
 
+                <a href="#sbs-appearance" className="group mt-5 flex max-w-md items-center gap-3 rounded border border-white/15 bg-[#19191c] p-2.5 text-white transition-colors hover:border-[#FF868F]">
+                  <img src="/images/coaches/hansol-sbs.jpg" alt="" width={112} height={63} className="h-14 w-24 shrink-0 rounded-sm object-cover sm:h-[63px] sm:w-28" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-bold text-[#FF868F]">한솔 대표 SBS 출연</span>
+                    <span className="mt-1 block break-keep text-sm font-bold">랭킹송: 건강한가요</span>
+                  </span>
+                  <span aria-hidden="true" className="pr-1 text-lg">↓</span>
+                </a>
+
                 <div className="mt-8 grid gap-4 border-t border-white/15 pt-5 xl:grid-cols-3 xl:gap-0">
                   <dl className="grid grid-cols-2 divide-x divide-white/15 xl:col-span-2">
                     <div className="min-w-0 pr-3 sm:pr-6">
@@ -549,6 +558,19 @@ export default async function HomePage() {
                 <p className="text-sm" style={{ color: "#8A8D91" }}>스트롱복싱 대표 · 현역 프로 복서</p>
               </div>
             </a>
+
+            <section id="sbs-appearance" aria-labelledby="sbs-heading" className="mb-6 grid scroll-mt-24 overflow-hidden rounded border border-white/15 bg-[#141416] md:grid-cols-2">
+              <figure>
+                <img src="/images/coaches/hansol-sbs.jpg" alt="SBS 방송에서 복싱장 관장으로 소개된 한솔 대표" width={1280} height={589} loading="lazy" className="w-full" />
+                <figcaption className="px-4 py-2 text-xs text-zinc-400">출처 SBS 〈랭킹송: 건강한가요〉</figcaption>
+              </figure>
+              <div className="flex flex-col justify-center px-5 py-5 md:px-8">
+                <p className="text-xs font-bold text-[#FF868F]">2026.08.25 방송 · 12회</p>
+                <h3 id="sbs-heading" className="mt-2 text-xl font-black text-white">SBS에 출연한 한솔 대표</h3>
+                <p className="mt-2 break-keep text-sm leading-6 text-zinc-300">SBS 〈랭킹송: 건강한가요〉에서 한솔 대표와 스트롱복싱 체육관의 운동 모습이 소개됐어요.</p>
+                <a href="https://m.programs.sbs.co.kr/enter/rankingsongs/vod/89772/22000634829" className="mt-4 w-fit text-sm font-bold text-white underline decoration-[#FF868F] underline-offset-4">SBS 공식 다시보기 ↗</a>
+              </div>
+            </section>
 
             <div className="grid gap-3 md:grid-cols-3">
               {[
