@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "복싱 링과 샌드백",
-    description: "창가 쪽에는 복싱 링이 있고, 그 옆에는 샌드백이 나란히 걸려 있어요. 처음 오시면 코치와 기본 자세와 스텝부터 익히고, 배운 동작은 미트와 샌드백에서 연습해요.",
+    paragraphs: [
+      "체육관에 들어오면 창가 쪽 복싱 링과 그 옆에 줄지어 걸린 샌드백이 보여요. 샌드백 앞쪽은 바닥이 넓게 트여 있어서 줄넘기로 몸을 풀거나, 거울을 보며 스텝을 연습하기 좋아요.",
+      "처음 오시면 코치가 서는 자세와 발 움직임부터 같이 봐드려요. 미트에서 한 번 맞춰본 동작을 샌드백에서 자기 속도로 다시 해보면, 수업에서 배운 걸 혼자서도 복습하기 한결 편해요.",
+    ],
     photos: [
       ["gym", "창가 복싱 링과 러닝머신", "목동점 훈련 공간 전경"],
       ["bags", "샌드백이 나란히 걸린 훈련 공간", "샌드백과 기본기 연습 공간"],
@@ -17,7 +20,10 @@ const sections = [
   },
   {
     title: "웨이트와 서킷 운동",
-    description: "덤벨, 바벨, 케틀벨과 메디신볼이 있어요. 체력운동 때는 여러 동작을 번갈아 하는 서킷도 하고, 수업이 끝난 뒤엔 기구를 이용해 웨이트나 스트레칭을 더 하실 수 있어요. 창가에는 무동력 러닝머신 두 대가 있어요.",
+    paragraphs: [
+      "복싱하고 나서 근력 운동도 하고 싶은 분들이 쓰실 수 있게 덤벨, 바벨, 케틀벨을 준비해뒀어요. 메디신볼과 불가리안백도 있어서, 마무리 체력운동 때는 그날 구성에 따라 여러 동작을 번갈아 하는 서킷도 진행해요.",
+      "수업이 끝나도 조금 더 운동하고 싶으면 남아서 웨이트를 하거나 밴드로 스트레칭하셔도 돼요. 창가에 무동력 러닝머신이 두 대 있어서 복싱 전후에 가볍게 걷기에도 좋아요.",
+    ],
     photos: [
       ["weights", "덤벨, 바벨, 메디신볼과 불가리안백", "웨이트와 서킷 트레이닝 기구"],
       ["treadmills", "창가에 놓인 무동력 러닝머신 두 대", "무동력 러닝머신"],
@@ -25,12 +31,16 @@ const sections = [
   },
   {
     title: "인바디 측정",
-    description: "체성분을 확인할 수 있는 인바디 측정기가 있어요. 운동을 시작할 때 몸 상태를 기록해두고, 꾸준히 운동하면서 변화를 비교해볼 수 있어요.",
+    paragraphs: [
+      "운동을 꾸준히 하다 보면 몸이 어떻게 달라졌는지 궁금할 때가 있죠. 체육관에 인바디가 있으니 처음 운동을 시작할 때 한 번 기록해두고, 나중에 근육량이나 체지방의 변화를 비교해보실 수 있어요.",
+    ],
     photos: [["inbody", "목동점 인바디 체성분 측정기", "인바디 측정 공간"]],
   },
   {
     title: "사물함과 샤워실",
-    description: "들어오면 입구 쪽에 사물함이 있어요. 짐을 두고 운동하시면 되고, 운동을 마친 뒤에는 샤워실을 이용할 수 있어요.",
+    paragraphs: [
+      "퇴근하거나 학교 끝나고 바로 오시면 들고 오는 짐이 있잖아요. 입구 쪽 사물함에 짐을 두고 운동하시면 돼요. 운동을 마친 뒤 씻고 가실 수 있게 샤워실도 마련해뒀어요.",
+    ],
     photos: [
       ["lockers", "스트롱복싱 로고 아래 사물함", "입구 쪽 사물함"],
       ["shower", "목동점 샤워실 안쪽", "샤워실"],
@@ -38,7 +48,9 @@ const sections = [
   },
   {
     title: "처음 오시는 길",
-    description: "이대목동병원 버스정류장 맞은편, 한가람고 뒤편 우방빌딩 4층이에요. 아래 목동점 페이지에서 운영시간과 지도를 확인할 수 있어요.",
+    paragraphs: [
+      "이대목동병원 버스정류장 맞은편, 한가람고 뒤편 우방빌딩 4층으로 오시면 돼요. 아래 사진에 보이는 스트롱복싱 간판이 목동점 입구예요. 방문 전에 운영시간이나 길이 궁금하시면 목동점 페이지에서 확인하실 수 있어요.",
+    ],
     photos: [["entrance", "스트롱복싱 목동점 입구", "우방빌딩 4층 목동점 입구"]],
   },
 ];
@@ -48,11 +60,13 @@ export default function MokdongFacilitiesPage() {
     <article>
       <Link href="/links/mokdong" className="mb-4 inline-block text-sm text-zinc-300">← 목동점 링크</Link>
       <h1 className="text-3xl font-black tracking-tight">목동점 시설 둘러보기</h1>
-      <p className="mt-3 leading-7 text-zinc-300">목동점에 처음 오시는 분들을 위해 운동하는 공간부터 사물함, 샤워실까지 실제 사진으로 보여드릴게요.</p>
-      {sections.map(({ title, description, photos }) => (
+      <p className="mt-4 leading-7 text-zinc-300">안녕하세요, 스트롱복싱 목동점입니다. 처음 오기 전엔 어디서 운동하는지, 복싱 수업이 끝나고도 기구를 쓸 수 있는지 궁금하실 수 있어요. 목동점에 오시면 어떤 공간을 쓰게 되는지, 실제 사진과 함께 소개해드릴게요.</p>
+      {sections.map(({ title, paragraphs, photos }) => (
         <section key={title} className="mt-8 border-t border-white/15 pt-6">
           <h2 className="text-xl font-bold">{title}</h2>
-          <p className="mt-2 leading-7 text-zinc-300">{description}</p>
+          <div className="mt-3 space-y-3 leading-7 text-zinc-300">
+            {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
           <div className="mt-4 grid gap-4">
             {photos.map(([file, alt, caption]) => (
               <figure key={file}>
