@@ -284,7 +284,7 @@ export default async function BlogDetailPage({
         <ArticleLinkTracker slug={post.slug} category={post.category} />
         {/* 헤더 */}
         <section
-          className="px-6 py-12 md:py-16"
+          className="px-4 py-8 sm:px-6 md:py-16"
           style={{ background: "#0E0E10", borderBottom: "1px solid rgba(255,255,255,0.07)" }}
         >
           <div className="mx-auto max-w-[700px]">
@@ -323,7 +323,7 @@ export default async function BlogDetailPage({
               </span>
             </div>
 
-            <h1 className="text-[28px] font-black leading-[1.35] tracking-[-0.04em] md:text-[36px] md:leading-[1.28]">
+            <h1 className="break-keep text-[28px] font-black leading-[1.35] tracking-[-0.04em] md:text-[36px] md:leading-[1.28]">
               {post.title}
             </h1>
           </div>
@@ -332,7 +332,7 @@ export default async function BlogDetailPage({
         <ViewTracker postId={post.id} slug={post.slug} category={post.category} />
 
         {/* 본문 */}
-        <section className="px-6 py-10 md:py-14">
+        <section className="px-4 py-6 sm:px-6 md:py-14">
           <div className="mx-auto max-w-[700px]">
             <MarkdownContent content={String(post.content || "")} />
 

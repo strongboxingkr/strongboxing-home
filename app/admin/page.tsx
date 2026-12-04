@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MarkdownContent from "@/app/blog/[slug]/MarkdownContent";
 import RichTextEditor, { RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import { FIRST_BOXING_POPUP_SLUG } from "@/lib/first-boxing-popup";
 import FirstBoxingPopup from "@/app/components/FirstBoxingPopup";
@@ -84,6 +85,7 @@ function getSeoChecks(title: string, description: string, slug: string, content:
 }
 
 export default function AdminPage() {
+  const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [postNo, setPostNo] = useState("");
   const [title, setTitle] = useState("");
@@ -368,7 +370,7 @@ export default function AdminPage() {
     const figcaptionHtml = caption.trim()
       ? `<figcaption style="text-align:center;font-size:14px;color:#555;margin:6px 0 0">${caption.trim()}</figcaption>`
       : "";
-    const videoHtml = `<figure style="margin:12px 0"><video src="${url}" controls${posterAttr} title="${videoTitle}" aria-label="${ariaLabel}" style="width:100%;border-radius:16px;display:block"></video>${figcaptionHtml}</figure>`;
+    const videoHtml = `<figure style="margin:12px 0"><video src="${url}" controls playsinline preload="metadata"${posterAttr} title="${videoTitle}" aria-label="${ariaLabel}" style="width:100%;border-radius:16px;display:block"></video>${figcaptionHtml}</figure>`;
     editorRef.current?.insertHtml(videoHtml);
     setPendingVideo(null);
     alert("영상이 본문에 추가됐어!");
@@ -516,7 +518,7 @@ export default function AdminPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#F5F7FA] text-zinc-900 px-6 py-16">
+    <main className="min-h-screen bg-[#F5F7FA] text-zinc-900 px-3 py-8 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-4xl">
         <a href="/" className="mb-8 inline-block text-zinc-500">
           ← 메인으로
@@ -879,8 +881,19 @@ export default function AdminPage() {
             />
           </div>
 
-          <div className="rounded-[28px] border border-zinc-200 bg-white p-5 space-y-4">
+          <section id="blog-editor" aria-labelledby="blog-editor-heading" className="scroll-mt-4">
+            <h2 id="blog-editor-heading" className="mb-2 font-bold">본문</h2>
+            <div className="mb-2 flex flex-wrap gap-2">
+              <a href="#blog-photo" className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-white px-3 text-sm font-bold">사진 넣기</a>
+              <a href="#blog-video" className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-white px-3 text-sm font-bold">영상 넣기</a>
+              <a href="#blog-publish" className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-white px-3 text-sm font-bold">미리보기·저장</a>
+            </div>
+            <RichTextEditor ref={editorRef} value={content} onChange={setContent} />
+          </section>
+
+          <div id="blog-photo" className="rounded-[28px] border border-zinc-200 bg-white p-5 space-y-4 scroll-mt-4">
             <label className="block font-bold">사진 삽입</label>
+            <a href="#blog-editor" className="inline-flex min-h-11 items-center text-sm font-semibold text-zinc-700 underline underline-offset-4">본문으로 돌아가기</a>
 
             <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 space-y-3">
               <p className="text-sm font-bold text-blue-700">SEO Alt 텍스트 설정 <span className="font-normal text-blue-500">(업로드 시 자동 생성됨)</span></p>
@@ -1103,8 +1116,9 @@ export default function AdminPage() {
             )}
           </div>
 
-          <div className="rounded-[28px] border border-zinc-200 bg-white p-5 space-y-4">
+          <div id="blog-video" className="rounded-[28px] border border-zinc-200 bg-white p-5 space-y-4 scroll-mt-4">
             <label className="block font-bold">영상 삽입</label>
+            <a href="#blog-editor" className="inline-flex min-h-11 items-center text-sm font-semibold text-zinc-700 underline underline-offset-4">본문으로 돌아가기</a>
 
             {!pendingVideo ? (
               <>
@@ -1213,33 +1227,29 @@ export default function AdminPage() {
             )}
           </div>
 
-          <div>
-            <label className="mb-2 block font-bold">본문</label>
-            <RichTextEditor ref={editorRef} value={content} onChange={setContent} />
-          </div>
 
           {/* SEO 발행 체크리스트 */}
           {(() => {
             const checks = getSeoChecks(title, description, slug, content, keyword);
             const passed = checks.filter((c) => c.pass).length;
             return (
-              <div className="rounded-[28px] border border-emerald-200 bg-emerald-50 p-5 space-y-3">
-                <div className="flex items-center justify-between">
+              <details className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
                   <p className="font-bold text-emerald-800">SEO 발행 체크리스트</p>
                   <span className={`text-sm font-black px-3 py-1 rounded-full ${passed === checks.length ? "bg-emerald-500 text-white" : "bg-white text-emerald-700 border border-emerald-200"}`}>
                     {passed} / {checks.length}
                   </span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5">
+                </summary>
+                <div className="mt-3 grid grid-cols-1 gap-1.5">
                   {checks.map(({ label, pass, hint }) => (
                     <div key={label} className="flex items-center gap-2">
                       <span className="flex-shrink-0 text-base">{pass ? "✅" : "❌"}</span>
                       <span className={`text-sm font-semibold ${pass ? "text-emerald-700" : "text-red-500"}`}>{label}</span>
-                      <span className="ml-auto text-xs text-zinc-400 whitespace-nowrap">{hint}</span>
+                      <span className="ml-auto text-right text-xs text-zinc-600">{hint}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </details>
             );
           })()}
 
@@ -1259,6 +1269,31 @@ export default function AdminPage() {
               </a>
             </div>
           )}
+
+          <section id="blog-publish" className="scroll-mt-4">
+            <button
+              type="button"
+              aria-expanded={showMobilePreview}
+              aria-controls="blog-mobile-preview"
+              onClick={() => setShowMobilePreview((visible) => !visible)}
+              className="min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-4 text-sm font-bold"
+            >
+              {showMobilePreview ? "휴대폰 미리보기 닫기" : "휴대폰 미리보기"}
+            </button>
+            <div id="blog-mobile-preview" hidden={!showMobilePreview}>
+              {showMobilePreview && (
+                <article aria-label="블로그 글 미리보기" className="mx-auto mt-3 w-full max-w-[390px] overflow-hidden rounded-2xl bg-[#0E0E10] text-white">
+                  <header className="border-b border-white/10 px-4 pb-6 pt-7">
+                    <p className="mb-3 text-xs text-zinc-300">{branchName} · {category}</p>
+                    <h2 className="break-keep text-[28px] font-black leading-[1.35] tracking-[-0.04em]">{title || "글 제목"}</h2>
+                  </header>
+                  <div className="px-4 py-6">
+                    {content.trim() ? <MarkdownContent content={content} /> : <p className="text-sm text-zinc-300">본문을 작성하면 여기에 표시돼요.</p>}
+                  </div>
+                </article>
+              )}
+            </div>
+          </section>
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button

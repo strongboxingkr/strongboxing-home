@@ -48,7 +48,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, Props>(function RichText
   // 커서 위치 저장
   function saveSelection() {
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0) {
+    if (sel?.rangeCount && editorRef.current?.contains(sel.getRangeAt(0).commonAncestorContainer)) {
       savedRangeRef.current = sel.getRangeAt(0).cloneRange();
     }
   }
@@ -57,6 +57,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, Props>(function RichText
     // 외부에서 본문 전체를 교체할 때 (수정 모드 진입, AI 생성 등)
     setContent(html: string) {
       if (editorRef.current) {
+        savedRangeRef.current = null;
         editorRef.current.innerHTML = html;
         onChange(html);
       }
@@ -82,13 +83,17 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, Props>(function RichText
 
       if (range && el.contains(range.commonAncestorContainer)) {
         range.collapse(false);
+        const lastNode = node.lastChild;
         range.insertNode(node);
-        range.collapse(false);
+        if (lastNode) range.setStartAfter(lastNode);
+        range.collapse(true);
         if (sel) { sel.removeAllRanges(); sel.addRange(range); }
       } else {
         el.appendChild(node);
+        if (sel) sel.collapse(el, el.childNodes.length);
       }
 
+      saveSelection();
       onChange(el.innerHTML);
     },
   }));
@@ -100,6 +105,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, Props>(function RichText
   }
 
   function handleInput() {
+    saveSelection();
     onChange(editorRef.current?.innerHTML || "");
   }
 
@@ -233,7 +239,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, Props>(function RichText
             const hr = document.createElement("hr");
             hr.style.cssText = "border:none;border-top:2px solid #e4e4e7;margin:24px 0";
             const sel = window.getSelection();
-            if (sel && sel.rangeCount > 0) {
+            if (sel?.rangeCount && editorRef.current?.contains(sel.getRangeAt(0).commonAncestorContainer)) {
               const range = sel.getRangeAt(0);
               range.collapse(false);
               range.insertNode(hr);
@@ -276,8 +282,12 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, Props>(function RichText
         suppressContentEditableWarning
         onInput={handleInput}
         onKeyUp={saveSelection}
-        onMouseUp={saveSelection}
-        className="min-h-[320px] p-5 text-[16px] leading-8 outline-none"
+        onPointerUp={saveSelection}
+        onBlur={saveSelection}
+        role="textbox"
+        aria-label="블로그 본문"
+        aria-multiline="true"
+        className="min-h-[320px] px-3 py-4 text-[16px] leading-[1.8] sm:p-5 outline-none"
         style={{ wordBreak: "break-word", background: "#0E0E10", color: "#F5F4F1" }}
       />
     </div>
