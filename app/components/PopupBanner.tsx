@@ -78,11 +78,13 @@ export default function PopupBanner() {
       />
 
       {/* 팝업 카드 */}
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[20px] bg-[#111214] shadow-2xl">
+      <div className="relative z-10 w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[20px] bg-[#111214] shadow-2xl">
         {/* 닫기 버튼 */}
         <button
           onClick={next}
-          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/80"
+          type="button"
+          aria-label="팝업 닫기"
+          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/80"
         >
           ✕
         </button>
@@ -110,27 +112,23 @@ export default function PopupBanner() {
             alt={popup.title}
             className="h-56 w-full object-cover"
           />
-        ) : (
-          <div className="flex h-56 items-center justify-center bg-[#D01E2E]/10">
-            <span className="text-5xl">🥊</span>
-          </div>
-        )}
+        ) : null}
 
         {/* 내용 */}
-        <div className="p-6">
+        <div className={popup.thumbnail ? "p-6" : "px-5 pb-5 pt-12 sm:px-6"}>
           <div className="mb-2 flex items-center gap-2">
             <span className="rounded-full bg-[#D01E2E] px-3 py-0.5 text-[11px] font-black text-white">
               {popup.category === "공지" ? "공지" : "이벤트"}
             </span>
-            <span className="text-[11px] text-[#5A5C61]">
-              {popup.branch_name === "전체" ? "스트롱복싱 전점" : popup.branch_name}
+            <span className="text-[11px] text-zinc-300">
+              {popup.branch_name === "전체" ? "스트롱복싱" : popup.branch_name}
             </span>
           </div>
           <h3 className="mb-2 text-lg font-black leading-snug tracking-tight text-[#F5F4F1]">
             {popup.title}
           </h3>
           {popup.description && (
-            <p className="mb-4 text-sm leading-6 text-[#8A8D91]">{popup.description}</p>
+            <p className="mb-4 text-sm leading-6 text-zinc-200">{popup.description}</p>
           )}
           <a
             href={`/blog/${popup.slug}`}
@@ -144,14 +142,14 @@ export default function PopupBanner() {
         <div className="flex border-t border-white/5">
           <button
             onClick={hideToday}
-            className="flex-1 py-3 text-[12px] font-bold text-[#5A5C61] transition hover:text-white"
+            className="flex-1 py-3 text-[12px] font-bold text-zinc-300 transition hover:text-white"
           >
             오늘 하루 보지 않기
           </button>
           <div className="w-px bg-white/5" />
           <button
             onClick={hideForever}
-            className="flex-1 py-3 text-[12px] font-bold text-[#5A5C61] transition hover:text-white"
+            className="flex-1 py-3 text-[12px] font-bold text-zinc-300 transition hover:text-white"
           >
             다시 보지 않기
           </button>
