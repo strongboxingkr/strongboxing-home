@@ -61,7 +61,7 @@ export default function MokdongRoutinePage() {
       </ol>
       <h2 className="mb-3 mt-8 text-xl font-bold">목동점 운동 영상</h2>
       <video controls playsInline preload="none" className="w-full rounded-lg bg-black" aria-label="스트롱복싱 목동점 운동 영상">
-        <source src="/images/mokdong/profile/routine-training.mp4" type="video/mp4" />
+        <source src="/images/mokdong/profile/routine-training-h264.mp4" type="video/mp4" />
       </video>
     </article>
   );
