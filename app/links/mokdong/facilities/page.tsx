@@ -16,7 +16,6 @@ const sections = [
     ],
     photos: [
       ["gym", "창가 복싱 링과 러닝머신", "목동점 훈련 공간 전경"],
-      ["facilities-class-mitts", "코치가 회원 앞에서 미트를 들어주는 모습", "코치와 함께하는 미트 연습"],
       ["facilities-class-bags", "여러 회원이 각자 샌드백 앞에서 운동하는 모습", "샌드백에서 배운 동작 복습하기"],
     ],
   },
@@ -30,7 +29,6 @@ const sections = [
     ],
     photos: [
       ["weights", "덤벨, 바벨, 메디신볼과 불가리안백", "웨이트와 서킷 트레이닝 기구"],
-      ["facilities-class-circuit", "회원들이 나란히 맨몸 체력운동을 하는 모습", "함께하는 마무리 체력운동"],
       ["treadmills", "창가에 놓인 무동력 러닝머신 두 대", "무동력 러닝머신"],
     ],
   },
@@ -79,7 +77,7 @@ export default function MokdongFacilitiesPage() {
           <div className="mt-4 grid gap-4">
             {photos.map(([file, alt, caption]) => (
               <figure key={file}>
-                <img src={"/images/mokdong/profile/" + file + ".jpg"} alt={alt} loading={file === "gym" ? "eager" : "lazy"} className={file === "facilities-class-circuit" ? "aspect-square w-full rounded-lg object-cover object-[center_75%]" : "w-full rounded-lg"} />
+                <img src={"/images/mokdong/profile/" + file + ".jpg"} alt={alt} loading={file === "gym" ? "eager" : "lazy"} className="w-full rounded-lg" />
                 <figcaption className="mt-1.5 text-sm text-zinc-400">{caption}</figcaption>
               </figure>
             ))}
