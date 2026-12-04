@@ -11,28 +11,34 @@ const sections = [
     title: "복싱 링과 샌드백",
     paragraphs: [
       "체육관에 들어오면 창가 쪽 복싱 링과 그 옆에 줄지어 걸린 샌드백이 보여요. 샌드백 앞쪽은 바닥이 넓게 트여 있어서 줄넘기로 몸을 풀거나, 거울을 보며 스텝을 연습하기 좋아요.",
-      "처음 오시면 코치가 서는 자세와 발 움직임부터 같이 봐드려요. 미트에서 한 번 맞춰본 동작을 샌드백에서 자기 속도로 다시 해보면, 수업에서 배운 걸 혼자서도 복습하기 한결 편해요.",
+      "처음 오시면 코치가 서는 자세와 발 움직임부터 같이 봐드려요.",
+      "미트에서 한 번 맞춰본 동작을 샌드백에서 자기 속도로 다시 해보면, 수업에서 배운 걸 혼자서도 복습하기 한결 편해요.",
     ],
     photos: [
       ["gym", "창가 복싱 링과 러닝머신", "목동점 훈련 공간 전경"],
-      ["bags", "샌드백이 나란히 걸린 훈련 공간", "샌드백과 기본기 연습 공간"],
+      ["facilities-class-mitts", "코치가 회원 앞에서 미트를 들어주는 모습", "코치와 함께하는 미트 연습"],
+      ["facilities-class-bags", "여러 회원이 각자 샌드백 앞에서 운동하는 모습", "샌드백에서 배운 동작 복습하기"],
     ],
   },
   {
     title: "웨이트와 서킷 운동",
     paragraphs: [
-      "복싱하고 나서 근력 운동도 하고 싶은 분들이 쓰실 수 있게 덤벨, 바벨, 케틀벨을 준비해뒀어요. 메디신볼과 불가리안백도 있어서, 마무리 체력운동 때는 그날 구성에 따라 여러 동작을 번갈아 하는 서킷도 진행해요.",
-      "수업이 끝나도 조금 더 운동하고 싶으면 남아서 웨이트를 하거나 밴드로 스트레칭하셔도 돼요. 창가에 무동력 러닝머신이 두 대 있어서 복싱 전후에 가볍게 걷기에도 좋아요.",
+      "복싱하고 나서 근력 운동도 하고 싶은 분들이 쓰실 수 있게 덤벨, 바벨, 케틀벨을 준비해뒀어요.",
+      "메디신볼과 불가리안백도 있어서, 마무리 체력운동 때는 그날 구성에 따라 여러 동작을 번갈아 하는 서킷도 진행해요.",
+      "수업이 끝나고 조금 더 운동하고 싶으시면 웨이트를 하거나 밴드로 스트레칭하셔도 돼요.",
+      "줄넘기가 부담스러운 날엔 창가의 무동력 러닝머신에서 가볍게 걷는 걸로 몸을 풀어도 돼요. 두 대가 마련되어 있어 운동을 마치고 천천히 걸으며 숨을 고르기에도 좋아요.",
     ],
     photos: [
       ["weights", "덤벨, 바벨, 메디신볼과 불가리안백", "웨이트와 서킷 트레이닝 기구"],
+      ["facilities-class-circuit", "회원들이 나란히 맨몸 체력운동을 하는 모습", "함께하는 마무리 체력운동"],
       ["treadmills", "창가에 놓인 무동력 러닝머신 두 대", "무동력 러닝머신"],
     ],
   },
   {
     title: "인바디 측정",
     paragraphs: [
-      "운동을 꾸준히 하다 보면 몸이 어떻게 달라졌는지 궁금할 때가 있죠. 체육관에 인바디가 있으니 처음 운동을 시작할 때 한 번 기록해두고, 나중에 근육량이나 체지방의 변화를 비교해보실 수 있어요.",
+      "운동을 꾸준히 하다 보면 몸이 어떻게 달라졌는지 궁금할 때가 있죠.",
+      "처음 운동을 시작할 때 인바디로 근육량과 체지방을 기록해두면, 나중에 다시 측정해서 어떻게 달라졌는지 살펴볼 수 있어요.",
     ],
     photos: [["inbody", "목동점 인바디 체성분 측정기", "인바디 측정 공간"]],
   },
@@ -60,17 +66,20 @@ export default function MokdongFacilitiesPage() {
     <article>
       <Link href="/links/mokdong" className="mb-4 inline-block text-sm text-zinc-300">← 목동점 링크</Link>
       <h1 className="text-3xl font-black tracking-tight">목동점 시설 둘러보기</h1>
-      <p className="mt-4 leading-7 text-zinc-300">안녕하세요, 스트롱복싱 목동점입니다. 처음 오기 전엔 어디서 운동하는지, 복싱 수업이 끝나고도 기구를 쓸 수 있는지 궁금하실 수 있어요. 목동점에 오시면 어떤 공간을 쓰게 되는지, 실제 사진과 함께 소개해드릴게요.</p>
+      <div className="mt-5 space-y-3 text-base leading-[1.8] text-zinc-200">
+        <p>안녕하세요, 스트롱복싱 목동점입니다.</p>
+        <p>처음 오기 전엔 어디서 운동하는지, 복싱 수업이 끝나고도 기구를 쓸 수 있는지 궁금하실 수 있어요. 목동점에 오시면 어떤 공간을 쓰게 되는지, 실제 사진과 함께 소개해드릴게요.</p>
+      </div>
       {sections.map(({ title, paragraphs, photos }) => (
         <section key={title} className="mt-8 border-t border-white/15 pt-6">
           <h2 className="text-xl font-bold">{title}</h2>
-          <div className="mt-3 space-y-3 leading-7 text-zinc-300">
+          <div className="mt-3 space-y-3 text-base leading-[1.8] text-zinc-200">
             {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
           <div className="mt-4 grid gap-4">
             {photos.map(([file, alt, caption]) => (
               <figure key={file}>
-                <img src={"/images/mokdong/profile/" + file + ".jpg"} alt={alt} loading={file === "gym" ? "eager" : "lazy"} className="w-full rounded-lg" />
+                <img src={"/images/mokdong/profile/" + file + ".jpg"} alt={alt} loading={file === "gym" ? "eager" : "lazy"} className={file === "facilities-class-circuit" ? "aspect-square w-full rounded-lg object-cover object-[center_75%]" : "w-full rounded-lg"} />
                 <figcaption className="mt-1.5 text-sm text-zinc-400">{caption}</figcaption>
               </figure>
             ))}

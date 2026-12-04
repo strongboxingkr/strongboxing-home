@@ -13,7 +13,7 @@ const routine = [
   },
   {
     title: "줄넘기로 워밍업",
-    description: "몸이 풀리면 줄넘기로 가볍게 땀을 내요. 처음엔 줄에 자주 걸려도 괜찮아요. 숨이 차면 잠깐 쉬고, 편한 속도로 다시 시작하면 돼요.",
+    description: "몸이 풀리면 줄넘기로 가볍게 땀을 내요. 처음엔 줄에 자주 걸려도 괜찮아요. 숨이 차면 잠깐 쉬고, 편한 속도로 다시 시작하면 돼요. 줄넘기가 부담스러우면 러닝머신에서 가볍게 걸으며 몸을 풀어도 돼요.",
     photo: "routine-rope.jpg",
     alt: "목동점에서 줄넘기하는 회원들",
     framing: "aspect-square object-cover object-[center_66%]",
