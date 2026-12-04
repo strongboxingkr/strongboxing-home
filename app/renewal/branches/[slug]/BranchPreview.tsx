@@ -120,11 +120,11 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
               { href: "/mokdong/facilities", image: "gym.jpg", title: "시설 둘러보기" },
               { href: "/mokdong/routine", image: "routine-mitts.jpg", title: "첫 방문 운동 안내" },
             ].map(({ href, image, title }) => (
-              <Link key={href} href={href} className="group overflow-hidden rounded-xl border border-white/15 bg-[#1a1a1c] transition-colors hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D01E2E]">
-                <img src={"/images/mokdong/profile/" + image} alt="" width={640} height={360} loading="lazy" className="aspect-video w-full object-cover" />
-                <span className="flex min-h-12 items-center justify-between gap-2 px-3 py-3 text-sm font-bold text-white sm:px-4 sm:text-base">
+              <Link key={href} href={href} className="group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl border border-white/15 bg-[#1a1a1c] px-2 py-1.5 transition-colors hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D01E2E]">
+                <img src={"/images/mokdong/profile/" + image} alt="" width={48} height={40} loading="lazy" className="h-9 w-10 shrink-0 rounded-md object-cover sm:h-10 sm:w-12" />
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-1.5 pr-1 text-sm font-bold text-white sm:pr-2 sm:text-base">
                   <span className="break-keep">{title}</span>
-                  <span aria-hidden="true" className="text-[#ff828c]">→</span>
+                  <span aria-hidden="true" className="shrink-0 text-[#ff828c]">→</span>
                 </span>
               </Link>
             ))}
