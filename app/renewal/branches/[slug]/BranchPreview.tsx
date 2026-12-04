@@ -115,7 +115,20 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
         </section>
 
         {slug === "mokdong" && (
-          <Link href="/links/mokdong" className={secondary}>목동점 시설 사진·운동 안내</Link>
+          <nav aria-label="목동점 시설과 운동 안내" className="grid grid-cols-2 gap-3 sm:gap-4">
+            {[
+              { href: "/mokdong/facilities", image: "gym.jpg", title: "시설 둘러보기" },
+              { href: "/mokdong/routine", image: "routine-mitts.jpg", title: "첫 방문 운동 안내" },
+            ].map(({ href, image, title }) => (
+              <Link key={href} href={href} className="group overflow-hidden rounded-xl border border-white/15 bg-[#1a1a1c] transition-colors hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D01E2E]">
+                <img src={"/images/mokdong/profile/" + image} alt="" width={640} height={360} loading="lazy" className="aspect-video w-full object-cover" />
+                <span className="flex min-h-12 items-center justify-between gap-2 px-3 py-3 text-sm font-bold text-white sm:px-4 sm:text-base">
+                  <span className="break-keep">{title}</span>
+                  <span aria-hidden="true" className="text-[#ff828c]">→</span>
+                </span>
+              </Link>
+            ))}
+          </nav>
         )}
 
         <Section title={branch.name + " 오시는 길과 운영시간"}>
