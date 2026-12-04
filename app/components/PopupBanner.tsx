@@ -47,6 +47,7 @@ export default function PopupBanner() {
   if (!visible || popups.length === 0) return null;
 
   const popup = popups[current];
+  const isStudentPoster = popup.thumbnail === "/images/events/2026-csat/popup-poster.jpg";
 
   function hideToday() {
     const day = 24 * 60 * 60 * 1000;
@@ -109,14 +110,14 @@ export default function PopupBanner() {
         {popup.thumbnail ? (
           <img
             src={popup.thumbnail}
-            alt={popup.title}
-            className="h-56 w-full object-cover"
+            alt={isStudentPoster ? "수험생 회원권 10% 할인. 수험표 지참, 12월 31일까지. 개봉점, 신정점, 목동점, 철산점." : popup.title}
+            className={isStudentPoster ? "aspect-square w-full object-contain" : "h-56 w-full object-cover"}
           />
         ) : null}
 
         {/* 내용 */}
-        <div className={popup.thumbnail ? "p-6" : "px-5 pb-5 pt-12 sm:px-6"}>
-          <div className="mb-2 flex items-center gap-2">
+        <div className={isStudentPoster ? "p-3" : popup.thumbnail ? "p-6" : "px-5 pb-5 pt-12 sm:px-6"}>
+          <div className={isStudentPoster ? "sr-only" : "mb-2 flex items-center gap-2"}>
             <span className="rounded-full bg-[#D01E2E] px-3 py-0.5 text-[11px] font-black text-white">
               {popup.category === "공지" ? "공지" : "이벤트"}
             </span>
@@ -124,11 +125,11 @@ export default function PopupBanner() {
               {popup.branch_name === "전체" ? "스트롱복싱" : popup.branch_name}
             </span>
           </div>
-          <h3 className="mb-2 text-lg font-black leading-snug tracking-tight text-[#F5F4F1]">
+          <h3 className={isStudentPoster ? "sr-only" : "mb-2 text-lg font-black leading-snug tracking-tight text-[#F5F4F1]"}>
             {popup.title}
           </h3>
           {popup.description && (
-            <p className="mb-4 text-sm leading-6 text-zinc-200">{popup.description}</p>
+            <p className={isStudentPoster ? "sr-only" : "mb-4 text-sm leading-6 text-zinc-200"}>{popup.description}</p>
           )}
           <a
             href={`/blog/${popup.slug}`}
