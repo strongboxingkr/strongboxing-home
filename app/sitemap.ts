@@ -17,7 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await db.query<(RowDataPacket & { slug: string; created_at?: string | Date })[]>(`
     SELECT slug, created_at
     FROM homepage_posts
-    WHERE branch_name IS NOT NULL AND branch_name NOT IN ('', '전체')
+    WHERE (branch_name IS NOT NULL AND branch_name NOT IN ('', '전체'))
+       OR (slug = '2026-csat-student-boxing-discount' AND category = '이벤트')
     ORDER BY created_at DESC
   `).then(([rows]) => rows).catch((error) => {
     console.error("Could not load blog URLs for sitemap", error instanceof Error ? error.message : error);
