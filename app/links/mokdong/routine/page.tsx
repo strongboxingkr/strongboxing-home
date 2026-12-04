@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const routine = [
   { text: "스트레칭으로 몸을 풀어요." },
   { text: "줄넘기로 가볍게 몸을 데워요.", photo: "routine-rope.jpg", alt: "목동점에서 줄넘기하는 회원들" },
-  { text: "코치랑 기본 자세와 스텝을 맞춰봐요.", photo: "routine-footwork.jpg", alt: "훈련용 링을 따라 스텝을 연습하는 회원들" },
+  { text: "코치랑 기본 자세와 스텝을 맞춰봐요.", photo: "routine-basics.jpg", alt: "목동점 코치와 회원이 나란히 복싱 기본 자세를 연습하는 모습" },
   { text: "코치가 잡아주는 미트에 배운 동작을 해봐요.", photo: "routine-mitts.jpg", alt: "복싱 링에서 코치와 미트 훈련하는 모습" },
   { text: "샌드백 앞에서 오늘 배운 걸 반복해요.", photo: "routine-bag.jpg", alt: "목동점 샌드백 앞에서 연습하는 회원들" },
   { text: "컨디션에 맞춰 서킷 같은 체력 운동을 하고 마쳐요.", photo: "routine-circuit.jpg", alt: "회원들이 함께 맨몸 체력운동을 하는 모습" },
