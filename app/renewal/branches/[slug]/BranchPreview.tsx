@@ -114,6 +114,10 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
           {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_12%]" : ""}`} />}
         </section>
 
+        {slug === "mokdong" && (
+          <Link href="/links/mokdong" className={secondary}>목동점 시설 사진·운동 안내</Link>
+        )}
+
         <Section title={branch.name + " 오시는 길과 운영시간"}>
           <div className="grid gap-4 md:grid-cols-2">
             <div className={body}>
