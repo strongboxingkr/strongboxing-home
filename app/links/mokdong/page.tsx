@@ -24,7 +24,7 @@ export default async function MokdongLinksPage() {
   return (
     <div id="mokdong-profile" className="mx-auto max-w-[380px]">
       <header className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-sm font-black tracking-[0.1em]">STRONG<span className="text-[#ef5b69]">BOXING</span></p>
+        <p className="text-sm font-black tracking-[0.1em]">STRONG<span className="text-[var(--sb-red)]">BOXING</span></p>
         <span className="text-sm text-zinc-300">목동점</span>
       </header>
       <nav aria-label="목동점 프로필 링크" className="grid gap-2.5">
