@@ -288,7 +288,7 @@ export default async function BlogDetailPage({
           style={{ background: "#0E0E10", borderBottom: "1px solid rgba(255,255,255,0.07)" }}
         >
           <div className="mx-auto max-w-[700px]">
-            <a href="/blog" className="mb-10 inline-block text-[#4A4C50] transition hover:text-white">
+            <a href="/blog" className="mb-6 inline-block text-zinc-300 sm:mb-10 transition hover:text-white">
               ← 블로그로
             </a>
 
@@ -299,7 +299,7 @@ export default async function BlogDetailPage({
               <span className="rounded-full border border-[#4A4C50]/30 px-3 py-1 text-xs text-[#8A8D91]">
                 {post.category}
               </span>
-              <span className="flex items-center gap-1 text-xs text-[#4A4C50]">
+              <span className="flex items-center gap-1 text-xs text-zinc-400">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <rect x="1" y="2" width="10" height="9" rx="1.8" stroke="currentColor" strokeWidth="1.15" />
                   <path d="M4 1v2M8 1v2" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
@@ -307,14 +307,14 @@ export default async function BlogDetailPage({
                 </svg>
                 {new Date(post.created_at).toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" })}
               </span>
-              <span className="flex items-center gap-1 text-xs text-[#4A4C50]">
+              <span className="flex items-center gap-1 text-xs text-zinc-400">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="1.15" />
                   <path d="M6 3.5V6l1.5 1.5" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 {Math.max(1, Math.ceil(String(post.content || "").replace(/<[^>]*>/g, "").length / 300))}분 읽기
               </span>
-              <span className="flex items-center gap-1 text-xs text-[#4A4C50]">
+              <span className="flex items-center gap-1 text-xs text-zinc-400">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <ellipse cx="6" cy="6" rx="5" ry="3.5" stroke="currentColor" strokeWidth="1.15" />
                   <circle cx="6" cy="6" r="1.5" fill="currentColor" />
@@ -357,7 +357,7 @@ export default async function BlogDetailPage({
                           <p className="mb-1.5 text-[11px] font-bold" style={{ color: "#5A5C61" }}>
                             {branchLabel(rp.branch_name)} · {rp.category} · {new Date(rp.created_at).toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" })}
                           </p>
-                          <p className="truncate text-sm font-bold transition-colors duration-200 group-hover:text-white" style={{ color: "#C8CACD" }}>
+                          <p className="break-keep text-sm font-bold leading-relaxed transition-colors sm:truncate duration-200 group-hover:text-white" style={{ color: "#C8CACD" }}>
                             {rp.title}
                           </p>
                         </div>
@@ -430,7 +430,7 @@ export default async function BlogDetailPage({
             {/* ── CTA ── */}
             <div
               data-placement="bottom_cta"
-              className="mt-14 p-10 text-center"
+              className="mt-10 p-5 text-center sm:mt-14 sm:p-10"
               style={{ borderRadius: 16, background: "#141416", border: "1px solid rgba(255,255,255,0.08)" }}
             >
               <p className="mb-2 text-[10px] font-black tracking-[0.3em]" style={{ color: "#5A5C61" }}>STRONG BOXING</p>

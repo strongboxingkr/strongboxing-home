@@ -220,3 +220,38 @@ button[type="button"] {
     aspect-ratio: 16 / 9 !important;
   }
 }
+/* Keep saved articles readable on narrow screens without changing their content. */
+@media (max-width: 767px) {
+  .blog-article-body {
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+  }
+
+  .blog-article-body :is(p, li, blockquote) {
+    line-height: 1.8;
+  }
+
+  .blog-article-body h2 {
+    margin-block: 2rem .65rem;
+    line-height: 1.35;
+  }
+
+  .blog-article-body h3 {
+    margin-block: 1.5rem .5rem;
+    line-height: 1.4;
+  }
+
+  .blog-article-body :is(figure, iframe, video, embed, object) {
+    max-inline-size: 100%;
+  }
+
+  .blog-article-body :is(table, pre) {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .blog-article-body figcaption {
+    line-height: 1.6;
+  }
+}

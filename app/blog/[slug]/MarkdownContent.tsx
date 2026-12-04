@@ -5,7 +5,7 @@ import rehypeRaw from "rehype-raw";
 import remarkBreaks from "remark-breaks";
 
 const PROSE =
-  "prose prose-invert max-w-none break-keep text-[16px] leading-[1.8] md:text-[18px] " +
+  "blog-article-body prose prose-invert max-w-none break-keep text-[16px] leading-[1.8] md:text-[18px] " +
   "prose-headings:font-black prose-headings:tracking-tight " +
   /* H2/H3 크기·여백은 globals.css .prose 규칙이 담당 (specificity 보장) */
   /* mt/mb는 prose 모디파이어로도 지원 — 이중 보호 */
