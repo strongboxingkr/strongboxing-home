@@ -15,8 +15,6 @@ interface LatestPost extends RowDataPacket {
   slug: string;
 }
 
-const detailCard = "flex min-h-[68px] items-center justify-between gap-2 rounded-[10px] border border-[#dedbd4] bg-[#fffefa] px-3 py-2.5 text-sm font-bold leading-snug transition hover:border-black/40";
-
 export default async function MokdongLinksPage() {
   const [latest] = await db.query<LatestPost[]>(
     "SELECT title, slug FROM homepage_posts WHERE branch_name = ? AND slug <> '' ORDER BY created_at DESC, id DESC LIMIT 1",
@@ -24,24 +22,36 @@ export default async function MokdongLinksPage() {
   ).then(([posts]) => posts).catch(() => []);
 
   return (
-    <div id="mokdong-profile" className="mx-auto max-w-[390px] px-1 sm:px-0">
-      <header className="mb-4">
-        <h1>
-          <span className="block text-xs font-black tracking-[0.14em] text-[#4c4742]">스트롱복싱</span>{" "}
-          <span className="mt-1 block text-[2rem] font-black leading-none tracking-[-0.065em]">목동점</span>
-        </h1>
+    <div id="mokdong-profile" className="mx-auto max-w-[380px]">
+      <header className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-sm font-black tracking-[0.1em]">STRONG<span className="text-[#ef5b69]">BOXING</span></p>
+        <span className="text-sm text-zinc-300">목동점</span>
       </header>
-      <nav className="grid grid-cols-2 gap-2.5" aria-label="목동점 프로필 링크">
-        <Link href="/links/mokdong/facilities" className="group relative col-span-2 block overflow-hidden rounded-[10px] bg-[#dedbd5]">
-          <img src="/images/mokdong/profile/gym.jpg" alt="복싱 링과 샌드백이 있는 목동점 내부" width={1280} height={960} fetchPriority="high" className="aspect-[16/9] w-full object-cover object-[center_58%] transition group-hover:scale-[1.02] motion-reduce:transition-none" />
-          <span className="absolute right-2.5 bottom-2.5 flex min-h-9 items-center gap-1.5 rounded-full bg-[#fffefa] px-3 text-xs font-bold">목동점 시설 사진 <span aria-hidden="true">→</span></span>
+      <nav aria-label="목동점 프로필 링크" className="grid gap-2.5">
+        <Link href="/links/mokdong/facilities" className="relative block overflow-hidden rounded-xl bg-[#292a2d] text-white">
+          <img src="/images/mokdong/profile/gym.jpg" alt="창가 복싱 링과 샌드백, 러닝머신이 있는 목동점" width={1280} height={960} fetchPriority="high" className="aspect-[1.7] w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 to-transparent px-3 pt-10 pb-3">
+            <h1 className="text-[1.25rem] font-black tracking-tight">목동점 안은 이렇게 생겼어요</h1>
+            <span className="mt-0.5 block text-sm">시설 사진 8장 보기 <span aria-hidden="true">↗</span></span>
+          </div>
         </Link>
-        <a href="https://booking.naver.com/booking/13/bizes/1510638" className="col-span-2 flex min-h-12 items-center justify-between gap-3 rounded-[10px] bg-[#171716] px-3.5 py-2 font-bold text-white transition hover:bg-[#30302e]">네이버 예약 <span aria-hidden="true">↗</span></a>
-        <Link href="/links/mokdong/routine" className={detailCard}>처음 오면 이렇게 운동해요 <span aria-hidden="true">→</span></Link>
-        <Link href="/mokdong" className={detailCard}>목동점 홈페이지 <span aria-hidden="true">→</span></Link>
+        <Link href="/links/mokdong/routine" className="flex min-h-[68px] items-center gap-2.5 rounded-xl border border-white/15 bg-[#242529] p-2 hover:border-white/40">
+          <img src="/images/mokdong/profile/routine-mitts.jpg" alt="" width={57} height={55} className="h-[55px] w-[57px] shrink-0 rounded-md object-cover" />
+          <span className="min-w-0 flex-1">
+            <strong className="block leading-snug">처음 오면 뭐부터 해요?</strong>
+            <span className="mt-1 block text-xs text-zinc-300">줄넘기부터 미트까지 · 사진과 영상</span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+        <a href="https://booking.naver.com/booking/13/bizes/1510638" className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-[#03C75A] px-3 font-bold text-[#072416] hover:bg-[#25dc77]">
+          목동점 방문 예약 <span className="text-sm">네이버 <span aria-hidden="true">↗</span></span>
+        </a>
+        <Link href="/mokdong" className="flex min-h-12 items-center justify-between gap-3 border-b border-white/15 px-1 py-2 hover:underline">
+          운영시간 · 찾아오는 길 <span aria-hidden="true">→</span>
+        </Link>
         {latest && (
-          <Link href={"/blog/" + latest.slug} className="col-span-2 mt-1 flex min-h-12 items-center justify-between gap-3 border-t border-[#d9d5cd] px-0.5 py-3 hover:underline">
-            <span className="text-sm font-semibold leading-snug"><span className="mb-1 block text-xs font-medium text-neutral-600">목동점 최근 소식</span>{latest.title}</span>
+          <Link href={"/blog/" + latest.slug} className="flex min-h-12 items-center justify-between gap-3 px-1 py-1 hover:underline">
+            <span><span className="mb-1 block text-xs text-zinc-300">목동점 최근 소식</span>{latest.title}</span>
             <span aria-hidden="true">→</span>
           </Link>
         )}
