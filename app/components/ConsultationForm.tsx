@@ -191,6 +191,8 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
   const userChoseBranch = useRef(false);
   const [showHours, setShowHours] = useState(false);
   const hoursId = useId();
+  const dateId = useId();
+  const timeId = useId();
   const [locationSuggested, setLocationSuggested] = useState(false);
 
   const [form, setForm] = useState({
@@ -471,27 +473,34 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
             </div>
 
             {/* 희망 날짜 / 시간 */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className={t.label}>희망 날짜 <span className="text-[#D01E2E]">*</span></label>
-                <input
-                  required
-                  type="date"
-                  min={getToday()}
-                  value={form.reservation_date}
-                  onChange={(e) => handleDateChange(e.target.value)}
-                  style={{ colorScheme: t.colorScheme }}
-                  className={t.input + " cursor-pointer"}
-                />
+            <div className="reservation-date-time grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
+                <label htmlFor={dateId} className={t.label}>희망 날짜 <span className="text-[#D01E2E]">*</span></label>
+                <div className="relative">
+                  <input
+                    id={dateId}
+                    required
+                    type="date"
+                    min={getToday()}
+                    value={form.reservation_date}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    style={{ colorScheme: t.colorScheme }}
+                    className={t.input + " block h-12 min-w-0 max-w-full cursor-pointer py-0 " + (!form.reservation_date ? "[&::-webkit-datetime-edit]:opacity-0" : "")}
+                  />
+                  {!form.reservation_date && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center opacity-75">날짜 선택</span>
+                  )}
+                </div>
               </div>
-              <div>
-                <label className={t.label}>희망 시간 <span aria-hidden="true" className="text-[#D01E2E]">*</span></label>
+              <div className="min-w-0">
+                <label htmlFor={timeId} className={t.label}>희망 시간 <span aria-hidden="true" className="text-[#D01E2E]">*</span></label>
                 <select
+                  id={timeId}
                   required
                   value={form.reservation_time}
                   onChange={(e) => setForm({ ...form, reservation_time: e.target.value })}
                   style={{ colorScheme: t.colorScheme }}
-                  className={t.input}
+                  className={t.input + " block h-12 min-w-0 max-w-full py-0"}
                   disabled={times.length === 0}
                 >
                   <option value="">{form.reservation_date ? "시간 선택" : "날짜 먼저 선택"}</option>
