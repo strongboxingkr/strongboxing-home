@@ -43,8 +43,8 @@ export default async function MokdongLinksPage() {
           </span>
           <span aria-hidden="true">→</span>
         </Link>
-        <a href="https://booking.naver.com/booking/13/bizes/1510638" className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-[#03C75A] px-3 font-bold text-[#072416] hover:bg-[#25dc77]">
-          목동점 방문 예약 <span className="text-sm">네이버 <span aria-hidden="true">↗</span></span>
+        <a href="https://booking.naver.com/booking/13/bizes/1510638" className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#03C75A] bg-transparent px-3 font-bold text-white transition-colors hover:bg-[#03C75A]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#03C75A]">
+          목동점 방문 예약 <span className="text-sm text-[#34dc82]">네이버 <span aria-hidden="true">↗</span></span>
         </a>
         <Link href="/mokdong" className="flex min-h-12 items-center justify-between gap-3 border-b border-white/15 px-1 py-2 hover:underline">
           운영시간 · 찾아오는 길 <span aria-hidden="true">→</span>
