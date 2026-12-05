@@ -116,6 +116,9 @@ export default function NaverPlannerPage() {
   // 초안
   const [angle, setAngle] = useState("");
   const [memo, setMemo] = useState("");
+  const [audience, setAudience] = useState("");
+  const [tone, setTone] = useState("");
+  const [length, setLength] = useState("");
   const [generating, setGenerating] = useState(false);
   const [draft, setDraft] = useState<DraftRecord | null>(null);
   const [drafts, setDrafts] = useState<DraftItem[]>([]);
@@ -233,7 +236,7 @@ export default function NaverPlannerPage() {
       const j = await api(`/api/naver-planner/blog-search?query=${encodeURIComponent(query.trim())}`);
       setRefs(j.items);
       setRefsAt(j.fetched_at);
-      setRefOn(Object.fromEntries(j.items.map((r: BlogRef) => [r.link, true])));
+      setRefOn({});
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -252,7 +255,7 @@ export default function NaverPlannerPage() {
           keyword: mainKw,
           subKeywords: subKws,
           angle,
-          memo,
+          memo: [audience && `대상 독자: ${audience}`, tone && `글 말투: ${tone}`, length && `원하는 분량: ${length}`, memo.trim()].filter(Boolean).join("\n"),
           references: refs.filter((r) => refOn[r.link]),
           lookupId: lookup?.id,
         }),
@@ -540,25 +543,27 @@ export default function NaverPlannerPage() {
 
       {/* 4. 블로그 검색 */}
       <section className={`${card} mb-6`}>
-        <h2 className="mb-1 text-xl font-black">4. 네이버 블로그 검색 결과 참고</h2>
+        <h2 className="mb-1 text-xl font-black">4. 비슷한 글 찾아보기 (선택)</h2>
         <p className="mb-4 text-xs text-zinc-500">
-          검색 API가 주는 제목·요약(일부 문장)·링크만 확인합니다. 블로그 본문 전체는 가져오거나 분석하지 않습니다. 초안에는 체크한 결과만 “겹치지 않게” 참고로 전달됩니다.
+          예를 들어 “철산 키즈복싱”을 검색하고, 이번 글과 주제가 비슷한 결과만 체크하세요. 제목과 짧은 요약이 초안 작성에 전달돼 비슷한 글을 피하는 데 쓰여요. 검색을 건너뛰고 바로 초안을 만들어도 돼요.
         </p>
         <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-          <input className={input} value={query} placeholder="핵심 키워드를 고르면 자동 입력됩니다" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && searchBlogs()} />
+          <input className={input} value={query} aria-label="네이버 블로그 검색어" placeholder="예: 철산 키즈복싱" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && searchBlogs()} />
           <button className={`${primary} shrink-0`} disabled={searching || !env?.blogSearch || !query.trim()} onClick={searchBlogs}>
             {searching ? "검색 중…" : "블로그 검색"}
           </button>
         </div>
+        {env && !env.blogSearch && <p className="mb-2 text-sm text-zinc-600">블로그 검색을 사용할 수 없는 상태예요. 아래에서 초안을 바로 만들 수 있어요.</p>}
+        {refsAt && refs.length === 0 && !searching && <p className="mb-2 text-sm text-zinc-600">검색 결과가 없어요. 지역명과 운동을 짧게 입력해 다시 검색해 보세요.</p>}
         {refs.length > 0 && (
           <>
             <p className="mb-2 text-xs text-zinc-500">
-              조회: {kst(refsAt)} · “{query}” 관련도순 {refs.length}건
+              조회: {kst(refsAt)} · 검색 결과 {refs.length}건 · 초안에 참고할 글 {refs.filter((r) => refOn[r.link]).length}건 선택
             </p>
             <ul className="space-y-3">
               {refs.map((r) => (
                 <li key={r.link} className="flex gap-3 rounded-2xl border border-zinc-100 p-3">
-                  <input type="checkbox" className="mt-1" checked={!!refOn[r.link]} onChange={(e) => setRefOn({ ...refOn, [r.link]: e.target.checked })} />
+                  <input type="checkbox" className="mt-1" aria-label={r.title + " 참고"} checked={!!refOn[r.link]} onChange={(e) => setRefOn({ ...refOn, [r.link]: e.target.checked })} />
                   <div className="min-w-0">
                     <a href={r.link} target="_blank" rel="noreferrer" className="font-black text-zinc-900 underline-offset-2 hover:underline">
                       {r.title}
@@ -596,6 +601,21 @@ export default function NaverPlannerPage() {
         <p className="mb-3 text-xs text-zinc-500">
           이 지점의 주제 방향: {branch?.angle_notes || "—"} · 최근 같은 지점·다른 지점 초안과 주제가 겹치지 않도록 자동으로 비교합니다.
         </p>
+        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+          {[
+            { label: "대상 독자", value: audience, set: setAudience, options: ["복싱 초보", "학생·수험생", "학부모", "직장인", "체력 관리가 필요한 분"] },
+            { label: "말투", value: tone, set: setTone, options: ["친근한 관장님 말투", "차분한 안내문", "현장 이야기처럼"] },
+            { label: "분량", value: length, set: setLength, options: ["짧게 · 핵심 위주", "보통 · 설명과 예시", "자세히 · 단계별 설명"] },
+          ].map(({ label, value, set, options }) => (
+            <label key={label} className="grid gap-1 text-sm font-black">
+              {label}
+              <select className={input} value={value} onChange={(e) => set(e.target.value)}>
+                <option value="">기본</option>
+                {options.map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
         <label className="mb-1 block text-sm font-black">운영자 메모 (이번 글에 쓸 실제 사실, 찍어 둔 사진 등)</label>
         <textarea
           className={`${input} mb-4`}
