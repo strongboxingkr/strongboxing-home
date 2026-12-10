@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { reservationAttribution } from "@/lib/reservation-attribution";
 import { winterTimes } from "@/lib/mokdong-winter-booking";
 
-const inputClass = "min-h-12 w-full rounded-lg border border-white/20 bg-[#101217] px-3 text-base text-white [color-scheme:dark]";
+const inputClass = "min-h-12 w-full min-w-0 rounded-lg border border-white/20 bg-[#101217] px-3 text-base text-white [color-scheme:dark]";
 
 export default function WinterBookingForm({ dates }: { dates: { value: string; label: string }[] }) {
   const sending = useRef(false);
@@ -55,16 +55,16 @@ export default function WinterBookingForm({ dates }: { dates: { value: string; l
   }
 
   return (
-    <section id="winter-booking" aria-labelledby="winter-booking-title" className="mt-10 rounded-2xl border border-blue-300/30 bg-[#171f31] p-5 text-white sm:mt-14 sm:p-8">
+    <section id="winter-booking" aria-labelledby="winter-booking-title" className="mt-6 rounded-2xl border border-blue-300/30 bg-[#171f31] p-4 text-white sm:mt-14 sm:p-8">
       <h2 id="winter-booking-title" className="text-xl font-black sm:text-2xl">목동점 오전반 상담 및 방문 예약</h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-200">원데이 체험 30,000원 현장 결제 · 체험 당일 회원권 등록 시 체험비 전액 차감</p>
       {sent ? (
         <p role="status" className="mt-5 rounded-lg bg-white/10 p-4">예약 신청이 접수됐습니다. 목동점에서 전화 또는 문자로 확정 일정을 안내드립니다.</p>
       ) : dates.length ? (
-        <form onSubmit={submit} className="mt-5 grid gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-sm font-semibold">이름<input name="name" required maxLength={40} autoComplete="name" className={inputClass} /></label>
-            <label className="grid gap-1.5 text-sm font-semibold">휴대전화<input name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="010-0000-0000" className={inputClass} /></label>
+        <form onSubmit={submit} className="mt-4 grid gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <label className="grid gap-1.5 text-sm font-semibold col-span-2 sm:col-span-1">이름<input name="name" required maxLength={40} autoComplete="name" className={inputClass} /></label>
+            <label className="grid gap-1.5 text-sm font-semibold col-span-2 sm:col-span-1">휴대전화<input name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="010-0000-0000" className={inputClass} /></label>
             <label className="grid gap-1.5 text-sm font-semibold">희망 날짜<select name="date" required defaultValue="" className={inputClass}>
               <option value="" disabled>날짜 선택</option>
               {dates.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
