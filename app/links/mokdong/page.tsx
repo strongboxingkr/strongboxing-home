@@ -35,18 +35,20 @@ export default async function MokdongLinksPage() {
           links.winter ? (
             <Link href={links.winter} className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-blue-300/70 bg-[#17376e] px-3 py-2 text-white focus-visible:outline-2 focus-visible:outline-blue-300">
               <span>
-                <strong className="block text-base">📢 2027 겨울 오전반 안내</strong>
-                <span className="mt-0.5 block text-xs text-blue-100">1.4–2.26 · 오전 10시 / 11시</span>
+                <strong className="block text-base">📢 2027 겨울방학 오전반 OPEN!</strong>
+                <span className="mt-0.5 block text-xs text-blue-100">1.4–2.26 · 평일 오전 10시 / 11시</span>
+                <span className="mt-1 block text-sm font-semibold text-white">현재 상담 및 등록 가능</span>
               </span>
-              <span className="shrink-0 text-xs font-bold">자세히 보기 →</span>
+              <span className="shrink-0 text-lg"><span aria-hidden="true">›</span><span className="sr-only">자세히 보기</span></span>
             </Link>
           ) : <details className="rounded-xl border border-blue-300/70 bg-[#17376e]">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 py-2 focus-visible:outline-2 focus-visible:outline-blue-300 [&::-webkit-details-marker]:hidden">
               <span>
-                <strong className="block text-base text-white">📢 2027 겨울 오전반 안내</strong>
-                <span className="mt-0.5 block text-xs text-zinc-200">1.4–2.26 · 오전 10시 / 11시</span>
+                <strong className="block text-base text-white">📢 2027 겨울방학 오전반 OPEN!</strong>
+                <span className="mt-0.5 block text-xs text-zinc-200">1.4–2.26 · 평일 오전 10시 / 11시</span>
+                <span className="mt-1 block text-sm font-semibold text-white">현재 상담 및 등록 가능</span>
               </span>
-              <span className="shrink-0 text-xs font-bold text-white">자세히 보기</span>
+              <span className="shrink-0 text-lg text-white"><span aria-hidden="true">›</span><span className="sr-only">자세히 보기</span></span>
             </summary>
             <div className="mx-3 space-y-2 border-t border-white/15 py-3 text-sm text-zinc-200">
               <p>학생·성인 모두 등록 가능합니다. 복싱이 처음이신 분도 자세부터 차근차근 지도합니다!</p>
