@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import type { RowDataPacket } from "mysql2";
 import Link from "next/link";
-import { db } from "@/lib/db";
 import { getProfileLinks, profileLinkDefaults } from "@/lib/mokdong-profile-links";
 
 export const metadata: Metadata = {
@@ -11,17 +9,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-interface LatestPost extends RowDataPacket {
-  title: string;
-  slug: string;
-}
-
 export default async function MokdongLinksPage() {
-  const [latest] = await db.query<LatestPost[]>(
-    "SELECT title, slug FROM homepage_posts WHERE branch_name = ? AND slug <> '' ORDER BY created_at DESC, id DESC LIMIT 1",
-    ["목동점"],
-  ).then(([posts]) => posts).catch(() => []);
-
   const links = await getProfileLinks().catch(() => profileLinkDefaults);
 
   return (
@@ -80,12 +68,6 @@ export default async function MokdongLinksPage() {
         <Link href={links.location} className="flex min-h-12 items-center justify-between gap-3 border-b border-white/15 px-1 py-2 hover:underline">
           운영시간 · 찾아오는 길 <span aria-hidden="true">→</span>
         </Link>
-        {(links.latest || latest) && (
-          <Link href={links.latest || "/blog/" + latest?.slug} className="flex min-h-12 items-center justify-between gap-3 px-1 py-1 hover:underline">
-            <span><span className="mb-1 block text-xs text-zinc-300">목동점 최근 소식</span>{links.latest ? "목동점 소식 자세히 보기" : latest?.title}</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        )}
       </nav>
     </div>
   );
