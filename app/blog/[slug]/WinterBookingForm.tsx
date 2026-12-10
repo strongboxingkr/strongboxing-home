@@ -56,8 +56,8 @@ export default function WinterBookingForm({ dates }: { dates: { value: string; l
 
   return (
     <section id="winter-booking" aria-labelledby="winter-booking-title" className="mt-10 rounded-2xl border border-blue-300/30 bg-[#171f31] p-5 text-white sm:mt-14 sm:p-8">
-      <h2 id="winter-booking-title" className="text-xl font-black sm:text-2xl">목동점 오전반 원데이 체험 예약</h2>
-      <p className="mt-2 text-sm leading-relaxed text-zinc-200">30,000원 현장 결제 · 체험 당일 회원권 등록 시 체험비 전액 차감</p>
+      <h2 id="winter-booking-title" className="text-xl font-black sm:text-2xl">목동점 오전반 상담 및 방문 예약</h2>
+      <p className="mt-2 text-sm leading-relaxed text-zinc-200">원데이 체험 30,000원 현장 결제 · 체험 당일 회원권 등록 시 체험비 전액 차감</p>
       {sent ? (
         <p role="status" className="mt-5 rounded-lg bg-white/10 p-4">예약 신청이 접수됐습니다. 목동점에서 전화 또는 문자로 확정 일정을 안내드립니다.</p>
       ) : dates.length ? (
@@ -74,9 +74,9 @@ export default function WinterBookingForm({ dates }: { dates: { value: string; l
               {winterTimes.map((time) => <option key={time} value={time}>오전 {time.slice(0, 2)}시</option>)}
             </select></label>
           </div>
-          <p className="text-xs leading-relaxed text-zinc-300">이름과 휴대전화 번호는 예약 접수 및 일정 안내에 사용합니다.</p>
+          <p className="text-xs leading-relaxed text-zinc-300">신청하시면 목동점에서 남겨주신 번호로 연락드려 방문 일정을 안내해드립니다.</p>
           {error && <p role="alert" className="text-sm text-red-200">{error}</p>}
-          <button type="submit" disabled={pending} className="min-h-12 rounded-lg bg-[#D01E2E] px-4 font-bold text-white hover:bg-[#B71C2B] disabled:opacity-60">{pending ? "접수 중…" : "체험 예약 신청하기"}</button>
+          <button type="submit" disabled={pending} className="min-h-12 rounded-lg bg-[#D01E2E] px-4 font-bold text-white hover:bg-[#B71C2B] disabled:opacity-60">{pending ? "접수 중…" : "상담 및 방문 예약하기"}</button>
         </form>
       ) : <p className="mt-5">겨울방학 오전반 온라인 예약이 종료됐습니다.</p>}
       <a href="tel:0226435971" className="mt-2 inline-flex min-h-11 items-center text-sm text-blue-200 underline underline-offset-4">목동점 전화 문의 · 02-2643-5971</a>

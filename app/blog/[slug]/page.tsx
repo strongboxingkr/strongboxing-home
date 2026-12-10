@@ -338,6 +338,8 @@ export default async function BlogDetailPage({
           <div className="mx-auto max-w-[700px]">
             <MarkdownContent content={String(post.content || "")} />
 
+            {slug === "mokdong-2027-winter-morning-class" && <WinterBookingForm dates={winterDates()} />}
+
             {/* ── 관련 글 ── */}
             {relatedPosts.length > 0 && (
               <section data-placement="related_list" className="mt-20" style={{ borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 52 }}>
@@ -429,9 +431,7 @@ export default async function BlogDetailPage({
               </div>
             </section>
 
-            {slug === "mokdong-2027-winter-morning-class" ? (
-              <WinterBookingForm dates={winterDates()} />
-            ) : (
+            {slug !== "mokdong-2027-winter-morning-class" && (
             <div
               data-placement="bottom_cta"
               className="mt-10 p-5 text-center sm:mt-14 sm:p-10"
