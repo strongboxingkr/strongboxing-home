@@ -1,3 +1,4 @@
+import { winterSlotIsAvailable } from "@/lib/mokdong-winter-booking";
 import { reservationAttribution } from "@/lib/reservation-attribution";
 import { db } from "@/lib/db";
 import { createHash } from "node:crypto";
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
       message,
       reservation_type,
       attribution,
+      booking_program,
     } = await req.json();
 
     if (!name || !phone || !branch || !reservation_date || !reservation_time) {
@@ -70,6 +72,15 @@ export async function POST(req: Request) {
         ok: false,
         message: "필수 항목을 입력해주세요.",
       });
+    }
+
+    if (booking_program === "mokdong-winter-morning" && (
+      branch !== "목동점" || reservation_type !== "일일 체험" ||
+      typeof name !== "string" || !name.trim() || name.length > 40 || /[<>&]/.test(name) ||
+      typeof phone !== "string" || !/^01[016789]\d{7,8}$/.test(phone) ||
+      !winterSlotIsAvailable(reservation_date, reservation_time)
+    )) {
+      return Response.json({ ok: false, message: "이름, 연락처와 겨울 오전반 예약 일정을 확인해주세요." }, { status: 400 });
     }
 
     const type = reservation_type === "일일 체험" ? "일일 체험" : "방문 상담";

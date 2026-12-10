@@ -1,3 +1,5 @@
+import WinterBookingForm from "./WinterBookingForm";
+import { winterDates } from "@/lib/mokdong-winter-booking";
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -427,7 +429,9 @@ export default async function BlogDetailPage({
               </div>
             </section>
 
-            {/* ── CTA ── */}
+            {slug === "mokdong-2027-winter-morning-class" ? (
+              <WinterBookingForm dates={winterDates()} />
+            ) : (
             <div
               data-placement="bottom_cta"
               className="mt-10 p-5 text-center sm:mt-14 sm:p-10"
@@ -448,6 +452,7 @@ export default async function BlogDetailPage({
                 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </a>
             </div>
+            )}
           </div>
         </section>
       </article>
