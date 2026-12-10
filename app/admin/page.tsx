@@ -545,7 +545,8 @@ export default function AdminPage() {
             CONSULTATIONS
           </a>
 
-          <a
+          <a href="/admin/mokdong-profile" className="rounded-full border border-blue-300 bg-blue-50 px-6 py-3 font-black text-blue-900">목동점 프로필 링크</a>
+            <a
             href="/admin/blog-auto"
             className="rounded-full border border-[#D01E2E]/30 bg-[#D01E2E]/10 px-6 py-3 font-black text-[#D01E2E]"
           >
