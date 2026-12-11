@@ -147,15 +147,21 @@ export default function AdminPage() {
   ];
 
   useEffect(() => {
-    loadPosts();
+    const requestedSlug = new URLSearchParams(window.location.search).get("edit");
+    loadPosts(requestedSlug ?? undefined);
   }, []);
 
-  async function loadPosts() {
+  async function loadPosts(requestedSlug?: string) {
     const res = await fetch("/api/posts");
     const data = await res.json();
 
     if (data.ok) {
       setPosts(data.posts);
+      if (requestedSlug) {
+        const post = data.posts.find((item: { slug: string }) => item.slug === requestedSlug);
+        if (post) handleEdit(post);
+        else window.alert("수정할 블로그 글을 찾지 못했습니다.");
+      }
     }
   }
 

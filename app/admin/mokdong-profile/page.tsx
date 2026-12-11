@@ -11,6 +11,20 @@ const fields: Record<keyof ProfileLinks, string> = {
   latest: "목동점 최근 소식",
 };
 
+function editorFor(destination: string) {
+  try {
+    const url = new URL(destination, "https://strongboxing.kr");
+    if (!["https://strongboxing.kr", "https://www.strongboxing.kr"].includes(url.origin)) return null;
+    const path = url.pathname.replace(/\/$/, "");
+    const guide = path.match(/^\/(?:links\/)?mokdong\/(facilities|routine)$/);
+    if (guide) return "/admin/mokdong-profile/guides?guide=" + guide[1];
+    const post = path.match(/^\/blog\/([^/]+)$/);
+    return post ? "/admin?edit=" + encodeURIComponent(decodeURIComponent(post[1])) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function save(form: FormData) {
   "use server";
   const password = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
@@ -45,12 +59,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       {status === "invalid" && <p role="alert" className="mb-4 text-red-700">홈페이지 경로 또는 HTTPS 주소를 확인해주세요.</p>}
       {status === "error" && <p role="alert" className="mb-4 text-red-700">저장하지 못했습니다. 다시 시도해주세요.</p>}
       <form action={save} className="grid gap-4 rounded-2xl bg-white p-5">
-        {(Object.keys(fields) as (keyof ProfileLinks)[]).map((key) => (
-          <label key={key} className="grid gap-1.5 text-sm font-bold">
-            {fields[key]}
-            <input name={key} defaultValue={links[key]} maxLength={2048} inputMode="url" autoCapitalize="none" spellCheck={false} className="min-h-11 rounded-lg border border-zinc-300 px-3 text-base font-normal" />
-          </label>
-        ))}
+        {(Object.keys(fields) as (keyof ProfileLinks)[]).map((key) => {
+          const editHref = key === "latest" ? null : editorFor(links[key]);
+          return (
+            <div key={key} className="grid gap-1.5 text-sm font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <label htmlFor={"profile-link-" + key}>{fields[key]}</label>
+                {editHref && (
+                  <a href={editHref} aria-label={fields[key] + " 글 수정"} className="inline-flex min-h-10 items-center rounded-lg bg-blue-50 px-3 text-blue-900 hover:bg-blue-100">글 수정 →</a>
+                )}
+              </div>
+              <input id={"profile-link-" + key} name={key} defaultValue={links[key]} maxLength={2048} inputMode="url" autoCapitalize="none" spellCheck={false} className="min-h-11 rounded-lg border border-zinc-300 px-3 text-base font-normal" />
+            </div>
+          );
+        })}
         <button className="min-h-11 rounded-lg bg-red-700 px-4 font-bold text-white">링크 저장</button>
         <a href="/links/mokdong" className="text-center text-sm underline">공개 페이지 보기</a>
       </form>
