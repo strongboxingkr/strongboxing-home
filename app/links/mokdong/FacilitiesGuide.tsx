@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { getGuide } from "@/lib/mokdong-guides";
 import Link from "next/link";
 
 const sections = [
@@ -53,11 +55,17 @@ const sections = [
   },
 ];
 
-export default function FacilitiesGuide({ fromWebsite = false }: { fromWebsite?: boolean }) {
+export const facilityBody = "<div class=\"mt-5 space-y-3 text-base leading-[1.8] text-zinc-200\"><p>안녕하세요, 스트롱복싱 목동점입니다.</p><p>처음 오기 전엔 어디서 운동하는지, 복싱 수업이 끝나고도 기구를 쓸 수 있는지 궁금하실 수 있어요. 목동점에 오시면 어떤 공간을 쓰게 되는지, 실제 사진과 함께 소개해드릴게요.</p></div>" +
+  sections.map(({ title, paragraphs, photos }) => `<section class="mt-8 border-t border-white/15 pt-6"><h2 class="text-xl font-bold">${title}</h2><div class="mt-3 space-y-3 text-base leading-[1.8] text-zinc-200">${paragraphs.map(text => `<p>${text}</p>`).join("")}</div><div class="mt-4 grid gap-4">${photos.map(([file, alt, caption]) => `<figure><img src="/images/mokdong/profile/${file}.jpg" alt="${alt}" loading="lazy" class="w-full rounded-lg"><figcaption class="mt-1.5 text-sm text-zinc-400">${caption}</figcaption></figure>`).join("")}</div></section>`).join("");
+
+export default async function FacilitiesGuide({ fromWebsite = false }: { fromWebsite?: boolean }) {
+  await connection();
+  const saved = await getGuide("facilities").catch(() => "");
   return (
     <article>
       <Link href={fromWebsite ? "/mokdong" : "/links/mokdong"} className="mb-4 inline-block text-sm text-zinc-300">{fromWebsite ? "← 목동점 홈페이지" : "← 목동점 링크"}</Link>
       <h1 className="text-3xl font-black tracking-tight">목동점 시설 둘러보기</h1>
+      {saved ? <div className="blog-article-body [&_img]:max-w-full [&_video]:max-w-full" dangerouslySetInnerHTML={{ __html: saved }} /> : <>
       <div className="mt-5 space-y-3 text-base leading-[1.8] text-zinc-200">
         <p>안녕하세요, 스트롱복싱 목동점입니다.</p>
         <p>처음 오기 전엔 어디서 운동하는지, 복싱 수업이 끝나고도 기구를 쓸 수 있는지 궁금하실 수 있어요. 목동점에 오시면 어떤 공간을 쓰게 되는지, 실제 사진과 함께 소개해드릴게요.</p>
@@ -78,6 +86,7 @@ export default function FacilitiesGuide({ fromWebsite = false }: { fromWebsite?:
           </div>
         </section>
       ))}
+      </>}
       <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-sm">
         <Link href="/mokdong" className="underline underline-offset-4">운영시간·지도 보기</Link>
         <Link href={fromWebsite ? "/mokdong/routine" : "/links/mokdong/routine"} className="underline underline-offset-4">첫 방문 운동 순서 보기</Link>

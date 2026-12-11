@@ -536,95 +536,31 @@ export default function AdminPage() {
           AI 생성 · 직접 작성 · 사진 첨부
         </p>
 
-        <div className="mb-10 flex flex-wrap gap-3">
+        <nav aria-label="관리자 메뉴" className="mb-8 grid gap-4">
+          <div className="grid gap-2">
+            <h2 className="text-sm font-bold text-zinc-700">글·영상</h2>
+            <div className="flex flex-wrap gap-2"><a href="/admin/blog-auto" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">블로그 자동화</a>
+              <a href="/admin/naver-blog" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">네이버 블로그</a>
+              <a href="/admin/naver-planner" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">블로그 기획</a>
+              <a href="/admin/reels" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">스트롱 클립</a></div>
+          </div>
+          <div className="grid gap-2">
+            <h2 className="text-sm font-bold text-zinc-700">지점·상담</h2>
+            <div className="flex flex-wrap gap-2"><a href="/admin/mokdong-profile" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">지점 프로필 관리</a>
+              <a href="/admin/branch-info" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">지점 정보</a>
+              <a href="/admin/consultations" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">예약·상담</a>
+              <a href="/admin/replies" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">상담 답변</a>
+              <a href="/admin/accounts" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">계정 정보</a></div>
+          </div>
+          <div className="grid gap-2">
+            <h2 className="text-sm font-bold text-zinc-700">마케팅·리뷰</h2>
+            <div className="flex flex-wrap gap-2"><a href="/admin/marketing" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">마케팅</a>
+              <a href="/admin/ads" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">광고 자료</a>
+              <a href="/admin/naver-reviews" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">네이버 리뷰</a>
+              <a href="/admin/review-replies" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">리뷰 답변</a></div>
+          </div>
+        </nav>
 
-          <a
-            href="/admin/consultations"
-            className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-6 py-3 font-black text-[#38BDF8]"
-          >
-            CONSULTATIONS
-          </a>
-
-          <a href="/admin/mokdong-profile" className="rounded-full border border-blue-300 bg-blue-50 px-6 py-3 font-black text-blue-900">목동점 프로필 링크</a>
-            <a
-            href="/admin/blog-auto"
-            className="rounded-full border border-[#D01E2E]/30 bg-[#D01E2E]/10 px-6 py-3 font-black text-[#D01E2E]"
-          >
-            BLOG AUTO
-          </a>
-
-          <a
-            href="/admin/naver-blog"
-            className="rounded-full border border-[#FC5230]/30 bg-[#FC5230]/10 px-6 py-3 font-black text-[#FC5230]"
-          >
-            NAVER BLOG
-          </a>
-
-          <a
-            href="/admin/naver-planner"
-            className="rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 px-6 py-3 font-black text-[#16A34A]"
-          >
-            BLOG PLANNER
-          </a>
-
-          <a
-            href="/admin/reels"
-            className="rounded-full border border-[#FC5230]/30 bg-[#FC5230]/10 px-6 py-3 font-black text-[#FC5230]"
-          >
-            STRONG CLIP
-          </a>
-
-          <a
-            href="/admin/replies"
-            className="rounded-full border border-[#14B8A6]/30 bg-[#14B8A6]/10 px-6 py-3 font-black text-[#2DD4BF]"
-          >
-            CRM REPLIES
-          </a>
-
-          <a 
-            href="/admin/branch-info"
-            className="rounded-full border border-[#60A5FA]/30 bg-[#60A5FA]/10 px-6 py-3 font-black text-[#60A5FA]"
-            >
-            BRANCH INFO
-          </a>
-
-          <a 
-            href="/admin/accounts"
-            className="rounded-full border border-[#C084FC]/30 bg-[#C084FC]/10 px-6 py-3 font-black text-[#C084FC]"
-          >
-            ACCOUNT INFO
-          </a>
-
-          <a 
-            href="/admin/marketing"
-            className="rounded-full border border-[#FACC15]/30 bg-[#FACC15]/10 px-6 py-3 font-black text-[#FACC15]"
-          >
-            MARKETING
-          </a>
-
-          <a
-            href="/admin/ads"
-            className="rounded-full border border-[#FB7185]/30 bg-[#FB7185]/10 px-6 py-3 font-black text-[#FB7185]"
-          >
-            ADS LIBRARY
-          </a>
-
-          <a
-            href="/admin/naver-reviews"
-            className="rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 px-6 py-3 font-black text-[#22C55E]"
-          >
-            NAVER REVIEWS
-          </a>
-
-          <a
-            href="/admin/review-replies"
-            className="rounded-full border border-[#A78BFA]/30 bg-[#A78BFA]/10 px-6 py-3 font-black text-[#A78BFA]"
-          >
-            REVIEW REPLIES
-          </a>
-
-        </div>
-        
         <div className="space-y-5">
           <div className="rounded-[28px] border border-[#FC5230]/30 bg-white p-5">
             <label className="mb-2 block font-bold">AI 키워드</label>

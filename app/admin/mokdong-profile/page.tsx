@@ -24,13 +24,22 @@ async function save(form: FormData) {
   redirect("/admin/mokdong-profile?status=" + status);
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const { status } = await searchParams;
-  const links = await getProfileLinks();
+export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string; branch?: string }> }) {
+  const { status, branch: selectedBranch } = await searchParams;
+  const branch = ["gaebong", "sinjeong", "cheolsan", "yeongdeungpo"].includes(selectedBranch ?? "") ? selectedBranch! : "mokdong";
+  const links = branch === "mokdong" ? await getProfileLinks() : null;
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <a href="/admin" className="text-sm underline">← 관리자 홈</a>
-      <h1 className="my-4 text-2xl font-black">목동점 프로필 링크 수정</h1>
+      <h1 className="my-4 text-2xl font-black">지점 프로필 관리</h1>
+      <nav aria-label="지점 선택" className="mb-5 flex flex-wrap gap-2">
+        {Object.entries({ mokdong: "목동점", gaebong: "개봉점", sinjeong: "신정점", cheolsan: "철산점", yeongdeungpo: "영등포점" }).map(([key, label]) => (
+          <a key={key} href={"?branch=" + key} aria-current={branch === key ? "page" : undefined} className={"rounded-lg px-3 py-2 text-sm font-bold " + (branch === key ? "bg-blue-800 text-white" : "bg-white text-blue-900")}>{label}</a>
+        ))}
+      </nav>
+      {links ? <>
+      <a href="/admin/mokdong-profile/guides" className="mb-5 inline-block rounded-lg bg-blue-800 px-4 py-3 font-bold text-white">시설·첫 방문 안내 글 수정</a>
+      <h2 className="mb-2 text-xl font-bold">목동점 연결 주소</h2>
       <p className="mb-5 text-sm text-zinc-600">홈페이지 경로(/blog/…) 또는 https://로 시작하는 주소를 넣어주세요. 비우면 기존 기본 연결을 사용합니다. 오전반은 카드 안에 안내를 펼치고, 최근 소식은 목동점 최신 글로 연결합니다.</p>
       {status === "saved" && <p role="status" className="mb-4 text-green-800">저장했습니다.</p>}
       {status === "invalid" && <p role="alert" className="mb-4 text-red-700">홈페이지 경로 또는 HTTPS 주소를 확인해주세요.</p>}
@@ -45,6 +54,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <button className="min-h-11 rounded-lg bg-red-700 px-4 font-bold text-white">링크 저장</button>
         <a href="/links/mokdong" className="text-center text-sm underline">공개 페이지 보기</a>
       </form>
+      </> : (
+        <div className="grid gap-3 rounded-xl bg-white p-5">
+          <a href={"/" + branch} className="underline">공개 지점 페이지 보기 ↗</a>
+          <a href="/admin/branch-info" className="underline">지점 정보 관리</a>
+        </div>
+      )}
     </main>
   );
 }

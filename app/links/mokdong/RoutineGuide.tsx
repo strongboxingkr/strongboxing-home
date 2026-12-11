@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { getGuide } from "@/lib/mokdong-guides";
 import Link from "next/link";
 
 const routine = [
@@ -39,17 +41,24 @@ const routine = [
   },
 ];
 
-export default function RoutineGuide({ fromWebsite = false }: { fromWebsite?: boolean }) {
+export const routineBody = "<div class=\"mt-5 space-y-3 text-base leading-[1.8] text-zinc-200\"><p>복싱이 처음이라면 도착해서 코치에게 처음 왔다고 말씀해 주세요. 어디서 몸을 풀면 되는지부터 알려드려요.</p><p>줄넘기로 몸을 데우고, 기본 자세를 배운 뒤에는 미트와 샌드백도 쳐봐요. 목동점의 실제 수업 사진과 함께 운동 순서를 둘러보세요.</p></div>" +
+  '<ol class="divide-y divide-white/15">' + routine.map(({ title, description, photo, alt, framing }, index) => `<li class="py-7"><h2 class="text-xl font-bold">${index + 1}. ${title}</h2><p class="mt-2.5 text-base leading-[1.8] text-zinc-200">${description}</p>${photo ? `<img src="/images/mokdong/profile/${photo}" alt="${alt}" loading="lazy" class="mt-4 block w-full rounded-xl ${framing ?? ""}">` : ""}</li>`).join("") + '</ol><section class="border-t border-white/15 pt-7"><h2 class="text-xl font-bold">영상으로 보는 목동점 수업</h2><video src="/images/mokdong/profile/routine-training-h264.mp4" controls playsinline preload="metadata" class="mt-4 aspect-video w-full rounded-xl bg-black" aria-label="스트롱복싱 목동점 운동 영상"></video></section>';
+
+export default async function RoutineGuide({ fromWebsite = false }: { fromWebsite?: boolean }) {
+  await connection();
+  const saved = await getGuide("routine").catch(() => "");
   return (
     <article>
       <Link href={fromWebsite ? "/mokdong" : "/links/mokdong"} className="mb-6 inline-block text-sm text-zinc-300">{fromWebsite ? "← 목동점 홈페이지" : "← 목동점으로"}</Link>
       <header className="border-b border-white/15 pb-7">
         <h1 className="text-[1.75rem] font-black leading-tight tracking-tight sm:text-3xl">처음 오면 이렇게 운동해요</h1>
+      </header>
+      {saved ? <div className="blog-article-body [&_img]:max-w-full [&_video]:max-w-full" dangerouslySetInnerHTML={{ __html: saved }} /> : <>
         <div className="mt-5 space-y-3 text-base leading-[1.8] text-zinc-200">
           <p>복싱이 처음이라면 도착해서 코치에게 처음 왔다고 말씀해 주세요. 어디서 몸을 풀면 되는지부터 알려드려요.</p>
           <p>줄넘기로 몸을 데우고, 기본 자세를 배운 뒤에는 미트와 샌드백도 쳐봐요. 목동점의 실제 수업 사진과 함께 운동 순서를 둘러보세요.</p>
         </div>
-      </header>
+
       <ol role="list" className="divide-y divide-white/15">
         {routine.map(({ title, description, photo, alt, framing }, index) => (
           <li key={title} className="py-7">
@@ -68,6 +77,7 @@ export default function RoutineGuide({ fromWebsite = false }: { fromWebsite?: bo
           <source src="/images/mokdong/profile/routine-training-h264.mp4" type="video/mp4" />
         </video>
       </section>
+      </>}
       {fromWebsite && <Link href="/mokdong/facilities" className="mt-6 inline-block text-sm underline underline-offset-4">목동점 시설 둘러보기</Link>}
     </article>
   );
