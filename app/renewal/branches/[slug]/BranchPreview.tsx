@@ -95,22 +95,6 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             <p className="text-sm font-bold text-[#FF868F]">{branch.region}</p>
             <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight">{copy.heading}</h1>
             <p className="mt-4 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
-            {slug === "mokdong" && (
-              <nav aria-label="목동점 시설과 운동 안내" className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
-                {[
-                  { href: "/mokdong/facilities", image: "gym.jpg", title: "시설 둘러보기" },
-                  { href: "/mokdong/routine", image: "routine-mitts.jpg", title: "첫 방문 운동 안내" },
-                ].map(({ href, image, title }) => (
-                  <Link key={href} href={href} className="group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl border border-white/15 bg-[#1a1a1c] px-2 py-1.5 transition-colors hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D01E2E]">
-                    <img src={"/images/mokdong/profile/" + image} alt="" width={48} height={40} loading="lazy" className="h-9 w-10 shrink-0 rounded-md object-cover sm:h-10 sm:w-12" />
-                    <span className="flex min-w-0 flex-1 items-center justify-between gap-1.5 pr-1 text-sm font-bold text-white sm:pr-2 sm:text-base">
-                      <span className="break-keep">{title}</span>
-                      <span aria-hidden="true" className="shrink-0 text-[#ff828c]">→</span>
-                    </span>
-                  </Link>
-                ))}
-              </nav>
-            )}
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-[#161618] px-3 py-3 text-sm leading-5 sm:px-4">
               <dt className="font-semibold text-zinc-400">운영시간</dt>
               <dd className="break-keep font-semibold text-white">
@@ -129,6 +113,23 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
           </div>
           {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_12%]" : slug === "cheolsan" ? "object-[center_25%]" : ""}`} />}
         </section>
+
+        {slug === "mokdong" && (
+          <nav aria-label="목동점 시설과 운동 안내" className="grid max-w-4xl grid-cols-2 gap-2 sm:gap-3">
+            {[
+              { href: "/mokdong/facilities", image: "gym.jpg", title: "시설 둘러보기" },
+              { href: "/mokdong/routine", image: "routine-mitts.jpg", title: "첫 방문 운동 안내" },
+            ].map(({ href, image, title }) => (
+              <Link key={href} href={href} className="group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl border border-white/15 bg-[#1a1a1c] px-2 py-1.5 transition-colors hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D01E2E]">
+                <img src={"/images/mokdong/profile/" + image} alt="" width={48} height={40} loading="lazy" className="h-9 w-10 shrink-0 rounded-md object-cover sm:h-10 sm:w-12" />
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-1.5 pr-1 text-sm font-bold text-white sm:pr-2 sm:text-base">
+                  <span className="break-keep">{title}</span>
+                  <span aria-hidden="true" className="shrink-0 text-[#ff828c]">→</span>
+                </span>
+              </Link>
+            ))}
+          </nav>
+        )}
 
         <Section title={branch.name + " 오시는 길과 운영시간"}>
           <div className="grid gap-4 md:grid-cols-2">
