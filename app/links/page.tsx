@@ -65,15 +65,15 @@ const links = [
 
 export default function LinksPage() {
   return (
-    <main className="min-h-screen bg-[#16171A] px-4 py-12 text-white">
+    <main className="min-h-screen bg-[#16171A] px-4 pt-5 pb-8 text-white sm:py-12">
       <div className="mx-auto max-w-md">
 
         {/* 프로필 영역 */}
-        <div className="mb-10 flex flex-col items-center text-center">
+        <div className="mb-4 flex flex-col sm:mb-10 items-center text-center">
           <img
             src="/icon.png"
             alt="스트롱복싱"
-            className="mb-4 h-20 w-20 rounded-full object-contain border border-white/10 bg-[#202126] p-3"
+            className="mb-2 size-12 rounded-full border border-white/10 bg-[#202126] object-contain p-2 sm:mb-4 sm:size-20 sm:p-3"
           />
           <h1 className="text-xl font-black tracking-tight">
             STRONG<span className="text-[var(--sb-red)]">BOXING</span>
@@ -84,15 +84,15 @@ export default function LinksPage() {
         </div>
 
         {/* 링크 목록 */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5 sm:gap-3">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="group flex items-center gap-4 overflow-hidden border border-white/10 bg-[#202126] px-5 py-4 transition hover:border-[var(--sb-red)] hover:bg-[#2a2a2e]"
+              className="group flex min-h-12 items-center gap-3 overflow-hidden border border-white/10 bg-[#202126] px-3 py-1.5 transition sm:gap-4 sm:px-5 sm:py-4 hover:border-[var(--sb-red)] hover:bg-[#2a2a2e]"
             >
               {/* 썸네일 or 아이콘 */}
-              <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
+              <div className="relative size-8 shrink-0 sm:size-11 overflow-hidden rounded-full">
                 {link.image ? (
                   <img
                     src={link.image}
@@ -122,7 +122,7 @@ export default function LinksPage() {
           ))}
         </div>
 
-        <p className="mt-10 text-center text-xs text-zinc-700">
+        <p className="mt-5 text-center sm:mt-10 text-xs text-zinc-700">
           © 2025 STRONG BOXING
         </p>
       </div>
