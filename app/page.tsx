@@ -195,7 +195,7 @@ const homeJsonLd = [
   },
 ];
 
-type StoryPost = RowDataPacket & { id: number; title: string; slug: string; description: string | null; branch_name: string; category: string | null };
+type StoryPost = RowDataPacket & { id: number; title: string; slug: string; description: string | null; branch_name: string; category: string | null; thumbnail: string | null; content: string | null };
 type StoryReel = RowDataPacket & { id: number; branch_name: string; title: string; aria_label: string | null; video_url: string; poster?: string };
 type StoryReview = RowDataPacket & { id: number; branch_name: string; reviewer_name: string | null; content: string; image_url: string | null; review_date: string | null };
 
@@ -216,13 +216,13 @@ async function loadStoryRows<T extends RowDataPacket>(sql: string, legacySql?: s
 export default async function HomePage() {
   const [posts, reels, reviews] = await Promise.all([
     loadStoryRows<StoryPost>(`
-      SELECT id, title, slug, description, branch_name, category
+      SELECT id, title, slug, description, branch_name, category, thumbnail, content
       FROM homepage_posts
       WHERE branch_name IS NOT NULL AND branch_name != ''
         AND NOT (branch_name = '전체' AND COALESCE(category, '') = '복싱정보')
       ORDER BY created_at DESC, id DESC LIMIT 6
     `, `
-      SELECT id, title, slug, description, branch_name, NULL AS category
+      SELECT id, title, slug, description, branch_name, NULL AS category, thumbnail, content
       FROM homepage_posts
       WHERE branch_name IS NOT NULL AND branch_name != ''
       ORDER BY created_at DESC, id DESC LIMIT 6
@@ -403,15 +403,24 @@ export default async function HomePage() {
                 <div key="news">
                   {posts.length > 0 && (
                     <ul className="divide-y divide-white/10 border-y border-white/10">
-                      {posts.map((post) => (
-                        <li key={post.id}>
-                          <a href={`/blog/${encodeURIComponent(post.slug)}`} className="block px-1 py-4 hover:text-[#D01E2E]">
-                            <span className="block text-xs font-medium text-[#B5B5BC]">{post.branch_name}{post.category && ` · ${post.category}`}</span>
-                            <strong className="mt-1 block break-keep text-base">{post.title}</strong>
-                            {post.description && <span className="mt-1 line-clamp-2 text-sm text-[#B5B5BC]">{post.description}</span>}
-                          </a>
-                        </li>
-                      ))}
+                      {posts.map((post) => {
+                        const content = post.content || "";
+                        const image = post.thumbnail?.trim() ||
+                          content.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ||
+                          content.match(/!\[[^\]]*\]\(([^\s)]+)/)?.[1];
+                        return (
+                          <li key={post.id}>
+                            <a href={`/blog/${encodeURIComponent(post.slug)}`} className="flex items-start gap-3 px-1 py-4 hover:text-[#D01E2E]">
+                              <div className="min-w-0 flex-1">
+                                <span className="block text-xs font-medium text-[#B5B5BC]">{post.branch_name}{post.category && ` · ${post.category}`}</span>
+                                <strong className="mt-1 block break-keep text-base">{post.title}</strong>
+                                {post.description && <span className="mt-1 line-clamp-2 text-sm text-[#B5B5BC]">{post.description}</span>}
+                              </div>
+                              {image && <img src={image} alt="" width={80} height={64} loading="lazy" decoding="async" className="h-14 w-16 shrink-0 rounded-md border border-white/10 object-cover object-[center_35%] sm:h-16 sm:w-20" />}
+                            </a>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                   <a href={process.env.DB_HOST ? "/blog" : "https://strongboxing.kr/blog"} className="mt-3 inline-block text-sm font-semibold text-[#C9C9C9] underline">전체 블로그 보기 ↗</a>
