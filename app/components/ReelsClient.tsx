@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useRef } from "react";
 import { trackClipPlay } from "@/lib/gtag";
@@ -62,15 +62,15 @@ export default function ReelsClient({ reels }: { reels: any[] }) {
       </div>
 
 
-      {/* 모바일 (sm 미만): 가로 스냅 */}
-      <div className="sm:hidden overflow-x-auto pb-3" style={{ scrollSnapType: "x mandatory" }}>
-        <div className="flex gap-3" style={{ width: "max-content" }}>
-          {filteredReels.map((reel) => (
-            <div key={reel.id} style={{ scrollSnapAlign: "start", width: 180 }}>
-              <ReelCard reel={reel} />
-            </div>
-          ))}
-        </div>
+      {filteredReels.length > 2 && (
+        <p className="mb-2 text-xs text-zinc-300 sm:hidden">클립 {filteredReels.length}개 · 옆으로 밀어 더 보기 →</p>
+      )}
+      <div key={selectedBranch} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 sm:hidden">
+        {filteredReels.map((reel) => (
+          <div key={reel.id} className="w-[43%] max-w-[180px] shrink-0 snap-start">
+            <ReelCard reel={reel} />
+          </div>
+        ))}
       </div>
 
       {/* PC (sm 이상): 4열 그리드 + 페이지네이션 */}
