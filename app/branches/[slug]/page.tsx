@@ -130,7 +130,7 @@ const branches: Record<string, Branch> = {
     instagram: "https://www.instagram.com/stron_gboxinggym",
     booking: "https://m.booking.naver.com/booking/13/bizes/1440022?theme=place&entry=pll&lang=ko&area=pll",
     naverMap: "https://naver.me/G4yQwkR0", kakaoChat: null,
-    address: "서울시 영등포구 도림로 313 건영상가 2층",
+    address: "(07380) 서울시 영등포구 도림로 313 (건영상가) 2층",
     landmark: "건영상가 2층",
     region: "영등포구 도림동",
     searchTitle: "영등포 도림동 복싱장 | 학생·직장인 운동 · 스트롱복싱",
