@@ -1,4 +1,4 @@
-import MokdongWinterPromotion from "./components/MokdongWinterPromotion";
+import WinterPromotion from "./components/WinterPromotion";
 import MemberCount from "./components/MemberCount";
 import { db } from "@/lib/db";
 import type { RowDataPacket } from "mysql2";
@@ -334,8 +334,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-[1440px] px-6 pb-4 empty:hidden md:px-10">
-          <MokdongWinterPromotion />
+        <div className="mx-auto grid max-w-[1440px] gap-2 px-6 pb-4 empty:hidden md:px-10">
+          <WinterPromotion branch="mokdong" />
+          <WinterPromotion branch="sinjeong" />
         </div>
 
         <section id="branches" aria-labelledby="branch-title" className="mx-auto max-w-[1440px] scroll-mt-24 px-6 pb-10 pt-4 md:px-10">
