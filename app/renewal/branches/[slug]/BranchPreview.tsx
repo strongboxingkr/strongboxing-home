@@ -62,6 +62,9 @@ function Section({ title, children }: { title: ReactNode; children: ReactNode })
 export default function BranchPreview({ branch, slug, query, photos, coaches, posts, naverBlog, reels, reviews, faq, galleryImages, getThumb }: Props) {
   const copy = branchLanding[slug];
   const attribution = reservationAttribution({ ...query, branch: slug });
+  const campaign = new URLSearchParams(attribution);
+  campaign.delete("branch");
+  const menuSuffix = campaign.size ? "?" + campaign : "";
   const oneDay = query.reserve === "trial";
   const phone = "tel:" + branch.phone;
   const bookingLink = (kind: "trial" | "consultation") =>
@@ -87,7 +90,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
                 지점 안내 <ChevronDown size={14} aria-hidden="true" className="group-open:rotate-180" />
               </summary>
               <ul className="absolute right-0 top-full mt-1 min-w-32 rounded-md border border-white/15 bg-[#19191c] p-1 shadow-xl">
-                {branchSlugs.map((item) => <li key={item}><Link href={"/" + item + "?" + new URLSearchParams({ ...attribution, branch: item })} aria-current={item === slug ? "page" : undefined} className="block rounded px-3 py-2 text-sm hover:bg-white/10">{branchLanding[item].title.split(" 복싱장")[0]}점</Link></li>)}
+                {branchSlugs.map((item) => <li key={item}><Link href={"/" + item + menuSuffix} aria-current={item === slug ? "page" : undefined} className="block rounded px-3 py-2 text-sm hover:bg-white/10">{branchLanding[item].title.split(" 복싱장")[0]}점</Link></li>)}
               </ul>
             </details>
             <a href="#contact" className={primary + " whitespace-nowrap sm:px-5"}>예약하기</a>

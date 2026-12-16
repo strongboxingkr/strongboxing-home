@@ -2,7 +2,7 @@ import { getBranchNaverBlog } from "@/lib/naver-branch-blog";
 import { branchLanding, branchSlugs } from "@/lib/branch-landing";
 import { branchTrainingPhotos } from "@/lib/branch-training-photos";
 import { db } from "@/lib/db";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import BranchPreview, { type PreviewPost, type PreviewReel, type PreviewReview } from "@/app/renewal/branches/[slug]/BranchPreview";
 import type { RowDataPacket } from "mysql2";
@@ -259,6 +259,8 @@ function branchStructuredData(slug: string, branch: Branch, faq: { question: str
         "@type": ["ExerciseGym", "SportsActivityLocation"],
         "@id": url + "#localbusiness",
         name: branch.fullName,
+        sameAs: [branch.instagram],
+        mainEntityOfPage: url,
         url,
         description: branchLanding[slug as keyof typeof branchLanding].description,
         image: origin + branch.searchImage,
@@ -271,6 +273,7 @@ function branchStructuredData(slug: string, branch: Branch, faq: { question: str
         address: {
           "@type": "PostalAddress",
           streetAddress: branch.streetAddr,
+          postalCode: branch.address.match(/^\((\d{5})\)/)?.[1],
           addressLocality: branch.addressLocality,
           addressRegion: branch.addressRegion,
           addressCountry: "KR",
@@ -294,6 +297,9 @@ export default async function BranchPage({ params, searchParams }: { params: Pro
   const branch = branches[slug];
   if (!branch || !branchSlugs.some((item) => item === slug)) return notFound();
   const query = await searchParams;
+  if (query.branch === slug && Object.keys(query).length === 1) {
+    permanentRedirect("/" + slug);
+  }
 
   const coaches = branchCoaches[slug] ?? [];
   const faqItems = branchFaqs[slug] ?? [];

@@ -25,7 +25,7 @@ const localBusinessJsonLd = {
     "스트롱복싱은 복싱 PT, 다이어트 복싱, 체력증진 프로그램을 운영하는 프리미엄 복싱짐입니다.",
   sameAs: [
     "https://www.instagram.com/strongboxing_gaebong",
-    "https://www.instagram.com/strongboxing_sinjeong",
+    "https://www.instagram.com/strongboxing.sinjeong",
     "https://www.instagram.com/strongboxing_mokdong",
     "https://www.instagram.com/strongboxing_cheolsan",
     "https://www.instagram.com/stron_gboxinggym",
