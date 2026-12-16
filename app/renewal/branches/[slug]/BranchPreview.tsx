@@ -66,7 +66,12 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
   const phone = "tel:" + branch.phone;
   const bookingLink = (kind: "trial" | "consultation") =>
     "/" + slug + "?" + new URLSearchParams({ ...attribution, reserve: kind }) + "#contact";
-  const representative = photos[0];
+  const representative = slug === "sinjeong"
+    ? {
+        src: "/uploads/blog/sinjeong/news/sinjeong-2027-winter-kids-boxing/group-class.jpg",
+        label: "스트롱복싱 신정점에서 함께 기초 체력 운동을 하는 학생들",
+      }
+    : photos[0];
 
   return (
     <main className="min-h-screen bg-[#101012] pb-24 text-white md:pb-8">
@@ -117,7 +122,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             </div>
             <p className="mt-2 break-keep text-sm text-zinc-300">{copy.landmark} · <a href={phone} className="underline underline-offset-2">주차 문의</a></p>
           </div>
-          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_12%]" : slug === "cheolsan" ? "object-[center_25%]" : ""}`} />}
+          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_65%]" : slug === "cheolsan" ? "object-[center_25%]" : ""}`} />}
         </section>
 
         {slug === "mokdong" && (
