@@ -1,3 +1,4 @@
+import MokdongWinterPromotion from "@/app/components/MokdongWinterPromotion";
 import type { getBranchNaverBlog } from "@/lib/naver-branch-blog";
 /* eslint-disable @next/next/no-img-element -- Keep original branch and CMS media URLs. */
 import { ChevronDown } from "lucide-react";
@@ -95,6 +96,11 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             <p className="text-sm font-bold text-[#FF868F]">{branch.region}</p>
             <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight">{copy.heading}</h1>
             <p className="mt-4 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
+            {slug === "mokdong" && (
+              <div className="mt-4 empty:hidden">
+                <MokdongWinterPromotion />
+              </div>
+            )}
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-[#161618] px-3 py-3 text-sm leading-5 sm:px-4">
               <dt className="font-semibold text-zinc-400">운영시간</dt>
               <dd className="break-keep font-semibold text-white">
