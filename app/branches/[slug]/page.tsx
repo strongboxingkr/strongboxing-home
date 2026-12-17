@@ -225,6 +225,13 @@ const branchFaqs: Record<string, { question: string; answer: string }[]> = {
   ],
 };
 
+const gaebongFacilityPhotos = [
+  { src: "/images/gaebong/facility-gallery/ring.webp", alt: "스트롱복싱 개봉점 복싱 링과 훈련 공간 전경" },
+  { src: "/images/gaebong/facility-gallery/bags.webp", alt: "개봉점 샌드백 네 개가 나란히 걸린 타격 연습 공간" },
+  { src: "/images/gaebong/facility-gallery/rowing.webp", alt: "개봉점 복싱 링 옆 로잉머신 두 대" },
+  { src: "/images/gaebong/facility-gallery/weights.webp", alt: "개봉점 케이블 머신과 바벨을 갖춘 웨이트 공간" },
+];
+
 const mokdongFacilityPhotos = [
   { src: "/images/mokdong/facility-gallery/training-floor.webp", alt: "스트롱복싱 목동점 훈련 공간 전경과 샌드백" },
   { src: "/images/mokdong/facility-gallery/boxing-ring.webp", alt: "스트롱복싱 목동점 복싱 링과 샌드백" },
@@ -358,7 +365,7 @@ export default async function BranchPage({ params, searchParams }: { params: Pro
         reels={branchReels.length ? [...new Map(branchReels.map((reel) => [reel.video_url, { ...reel, poster: branch.image }])).values()] : getLocalClips(slug, branch.name).map((reel) => ({ ...reel, poster: branch.image }))}
         reviews={reviews}
         faq={faqItems}
-        galleryImages={isMokdong ? mokdongFacilityPhotos : slug === "cheolsan" ? cheolsanFacilityPhotos : [{ src: slug === "yeongdeungpo" ? branch.image : mediaRoot + "/facility.jpg", alt: branch.name + " 복싱장 시설" }]}
+        galleryImages={slug === "gaebong" ? gaebongFacilityPhotos : isMokdong ? mokdongFacilityPhotos : slug === "cheolsan" ? cheolsanFacilityPhotos : [{ src: slug === "yeongdeungpo" ? branch.image : mediaRoot + "/facility.jpg", alt: branch.name + " 복싱장 시설" }]}
         getThumb={getThumb}
       />
       </>
