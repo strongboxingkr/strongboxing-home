@@ -34,7 +34,7 @@ type Props = {
   getThumb: (post: PreviewPost) => string | null;
 };
 
-const button = "inline-flex min-h-11 items-center justify-center rounded-md px-3 py-2 text-center text-sm font-bold";
+const button = "inline-flex min-h-11 items-center justify-center rounded-lg px-2.5 py-2 text-center text-sm font-bold break-keep transition-colors active:brightness-90";
 const primary = button + " bg-[#D01E2E] text-white hover:bg-[#B71C2B]";
 const secondary = button + " border border-white/20 bg-[#222224] text-white hover:bg-[#303034]";
 const card = "rounded-lg border border-white/10 bg-[#161618] p-4 sm:p-6";
@@ -56,7 +56,7 @@ const timeline = [
 ];
 
 function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return <section className={card}><h2 className="mb-4 text-xl font-black">{title}</h2>{children}</section>;
+  return <section className={card}><h2 className="mb-4 break-keep text-balance text-xl font-black">{title}</h2>{children}</section>;
 }
 
 export default function BranchPreview({ branch, slug, query, photos, coaches, posts, naverBlog, reels, reviews, faq, galleryImages, getThumb }: Props) {
@@ -79,12 +79,12 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
   return (
     <main className="min-h-screen bg-[#101012] pb-24 text-white md:pb-8">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#101012]">
-        <nav aria-label="지점 메뉴" className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4 md:min-h-[60px] md:px-6">
-          <Link href="/" className="inline-flex shrink-0 items-center gap-2 font-black tracking-tight">
+        <nav aria-label="지점 메뉴" className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-1 px-3 sm:px-4 md:min-h-[60px] md:px-6">
+          <Link href="/" className="inline-flex shrink-0 items-center gap-1 text-sm sm:gap-2 sm:text-base font-black tracking-tight">
             <img src="/icon.png" width={26} height={26} alt="" className="size-[26px] object-contain" />
             <span>스트롱복싱</span>
           </Link>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-7">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-7">
             <details className="group relative">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-zinc-300 transition hover:text-white [&::-webkit-details-marker]:hidden">
                 지점 안내 <ChevronDown size={14} aria-hidden="true" className="group-open:rotate-180" />
@@ -117,9 +117,9 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
               <dt className="font-semibold text-zinc-400">방문·입문</dt>
               <dd className="break-keep text-zinc-100">운영시간 내 자유 방문 · 처음이면 기본 자세와 스텝부터</dd>
               <dt className="font-semibold text-zinc-400">원데이 체험</dt>
-              <dd className="break-keep text-zinc-100"><strong className="text-white">30,000원</strong> 현장 결제 · 당일 등록 시 전액 차감</dd>
+              <dd className="break-keep text-zinc-100"><strong className="text-white">30,000원</strong> 현장 결제<span className="block text-zinc-300">당일 등록 시 전액 차감</span></dd>
             </dl>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2" data-branch-actions>
               <Link href={bookingLink("trial")} className={primary} prefetch={false}>원데이 체험 예약</Link>
               <Link href={bookingLink("consultation")} className={secondary} prefetch={false}>방문 상담 예약</Link>
             </div>
@@ -129,7 +129,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
         </section>
 
         {slug === "mokdong" && (
-          <nav aria-label="목동점 시설과 운동 안내" className="grid max-w-4xl grid-cols-2 gap-2 sm:gap-3">
+          <nav aria-label="목동점 시설과 운동 안내" className="grid max-w-4xl grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:gap-3">
             {[
               { href: "/mokdong/facilities", image: "gym.jpg", title: "시설 둘러보기" },
               { href: "/mokdong/routine", image: "routine-mitts.jpg", title: "첫 방문 운동 안내" },

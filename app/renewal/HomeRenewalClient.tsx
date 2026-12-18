@@ -253,20 +253,21 @@ export function TabSection({
   return (
     <div>
       <div
-        className="mb-8 flex gap-6 overflow-x-auto"
+        className="mb-5 flex flex-wrap justify-between gap-x-1 sm:mb-8 sm:justify-start sm:gap-6"
         style={{ borderBottom: dark ? "1px solid rgba(255,255,255,0.08)" : "1px solid #E8E6DF" }}
       >
         {tabs.map((tab, i) => (
           <button
             key={tab}
+            aria-pressed={active === i}
             onClick={() => {
               if (hash && window.location.hash === hash && i !== linkedIndex) {
                 window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
               }
               setActive(i);
             }}
-            className="relative shrink-0 pb-3 text-sm font-black transition-colors duration-200"
-            style={{ color: active === i ? (dark ? "#F5F4F1" : "#0E0E10") : dark ? "#6B6B72" : "#aaa" }}
+            className="relative min-h-11 shrink-0 text-[13px] font-bold tracking-tight sm:text-sm transition-colors duration-200"
+            style={{ color: active === i ? (dark ? "#F5F4F1" : "#0E0E10") : dark ? "#ACACB5" : "#666" }}
           >
             {tab}
             <span

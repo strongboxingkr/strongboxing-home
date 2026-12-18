@@ -5,7 +5,7 @@ import { trackClipPlay } from "@/lib/gtag";
 import VisibleClip from "./VisibleClip";
 import { uniqueReels } from "@/lib/unique-reels";
 
-const BRANCHES = ["전체", "목동점", "철산점", "신정점", "개봉점", "영등포점"];
+const BRANCHES = ["전체", "개봉점", "신정점", "목동점", "철산점", "영등포점"];
 const PAGE_SIZE = 8;
 
 export default function ReelsClient({ reels }: { reels: any[] }) {
@@ -45,15 +45,15 @@ export default function ReelsClient({ reels }: { reels: any[] }) {
   return (
     <>
       {/* 지점 필터 */}
-      <div className="mb-6 flex gap-3 overflow-x-auto pb-1">
+      <div className="mb-5 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
         {BRANCHES.map((branch) => (
           <button
-            key={branch}
+            key={branch} aria-pressed={selectedBranch === branch}
             onClick={() => handleBranchChange(branch)}
-            className={`shrink-0 rounded-[4px] border px-4 py-2 text-xs font-black transition ${
+            className={`min-h-11 whitespace-nowrap rounded-lg border px-1 text-[13px] font-bold transition-colors sm:px-4 ${
               selectedBranch === branch
                 ? "border-[#D01E2E] bg-[#D01E2E] text-white"
-                : "border-white/10 bg-[#1A1A1C] text-[#8A8D91] hover:border-white/30"
+                : "border-white/10 bg-[#1A1A1C] text-zinc-300 hover:border-white/30"
             }`}
           >
             {branch}

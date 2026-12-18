@@ -23,15 +23,15 @@ export default function NaverReviewsClient({ reviews, branchMode = false }: { re
   return (
     <>
       {!branchMode && (
-      <div className="mb-8 flex gap-3 overflow-x-auto pb-2">
+      <div className="mb-5 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
         {branches.map((branch) => (
           <button
-            key={branch}
+            key={branch} aria-pressed={selectedBranch === branch}
             onClick={() => changeBranch(branch)}
-            className={`shrink-0 rounded-[10px] border px-5 py-2.5 text-sm font-black transition ${
+            className={`min-h-11 whitespace-nowrap rounded-lg border px-1 text-[13px] font-bold transition-colors sm:px-4 ${
               selectedBranch === branch
                 ? "border-[#D01E2E] bg-[#D01E2E] text-white"
-                : "border-white/10 bg-[#141416] text-[#8A8D91] hover:border-[#D01E2E]/50"
+                : "border-white/10 bg-[#141416] text-zinc-300 hover:border-[#D01E2E]/50"
             }`}
           >
             {branch}

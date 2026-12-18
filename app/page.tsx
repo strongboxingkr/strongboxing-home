@@ -57,7 +57,7 @@ const branches = [
     phone: "02-2060-1279",
     address: "서울시 구로구 개봉동 166-5번지 유원빌딩 지하 1층",
     landmark: "유원빌딩 지하 1층",
-    hours: ["평일 13:00–23:00", "주말 운영 여부는 지점 문의"],
+    hours: ["평일 13:00–23:00", "주말은 지점 문의"],
     review: "관장 직접 지도 · 고척동에서도 가까운 개봉동 복싱장",
     score: "4.9",
     reviewCount: 229,
@@ -267,14 +267,14 @@ export default async function HomePage() {
 
                 <p className="mt-4 max-w-md break-keep text-[15px] leading-6 text-zinc-200 md:text-lg">편한 시간에 오세요. 코치와 함께 기본 자세와 스텝부터 차근차근 배워요.</p>
                 <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
-                  <a href="#branches" className="inline-flex items-center justify-center gap-1 rounded-[4px] bg-[#D01E2E] px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-black text-white hover:bg-[#B71C2B]">
+                  <a href="#branches" className="inline-flex min-h-12 items-center justify-center gap-1 rounded-lg bg-[#D01E2E] px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-black text-white hover:bg-[#B71C2B]">
                     가까운 지점 보기 <span aria-hidden="true">→</span>
                   </a>
-                  <ReservationButton oneDay location="hero" className="rounded-[4px] border border-white/20 px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-bold text-[#F5F4F1] hover:bg-white/10">
+                  <ReservationButton oneDay location="hero" className="min-h-12 rounded-lg border border-white/20 px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-bold text-[#F5F4F1] hover:bg-white/10">
                     원데이 체험 예약
                   </ReservationButton>
                 </div>
-                <p className="mt-4 text-xs leading-5 text-[#B5B5BC]"><strong>원데이 체험 30,000원</strong> · 당일 등록 시 체험비 전액 차감<br />회원권 가격은 지점에 문의해 주세요.</p>
+                <p className="mt-4 text-xs leading-5 text-[#B5B5BC]"><strong>원데이 체험 30,000원</strong> · <span className="whitespace-nowrap">당일 등록 시 전액 차감</span><br />회원권 가격은 지점에 문의해 주세요.</p>
 
 
                 <div className="mt-5 grid gap-4 border-t border-white/15 pt-5 xl:grid-cols-3 xl:gap-0">
@@ -321,7 +321,7 @@ export default async function HomePage() {
                     <span aria-hidden="true" className="text-sm text-[#A0A0A6] transition-colors group-hover:text-[#D01E2E]">↗</span>
                   </span>
                   <p className="mt-1 break-keep text-xs font-semibold leading-5 text-[#E5E5E8]">{branch.landmark}</p>
-                  <ul aria-label="운영시간" className="mt-2 border-t border-white/10 pt-2 text-xs leading-5 text-[#B5B5BC]">
+                  <ul aria-label="운영시간" className="mt-2 break-keep border-t border-white/10 pt-2 text-xs leading-5 tabular-nums text-zinc-300">
                     {branch.hours.map((hours) => <li key={hours}>{hours}</li>)}
                   </ul>
                 </div>

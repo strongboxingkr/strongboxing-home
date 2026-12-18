@@ -117,16 +117,16 @@ const DARK = {
   section:     "bg-[#0E0E10] text-white",
   card:        "border border-[#2C2C30] bg-[#141416]",
   cardHover:   "hover:border-[#4A4C50]",
-  input:       "w-full rounded-[6px] border border-[#2C2C30] bg-[#0E0E10] px-4 py-3.5 text-[#F5F4F1] placeholder-[#5A5C61] outline-none transition focus:border-[#D01E2E]",
+  input:       "w-full rounded-[6px] border border-[#2C2C30] bg-[#0E0E10] px-4 py-3.5 text-[#F5F4F1] placeholder-[#95959f] outline-none transition focus:border-[#D01E2E]",
   label:       "block text-[12px] font-bold tracking-[0.08em] text-zinc-300 mb-1.5",
   heading:     "text-[#F5F4F1]",
-  sub:         "text-[#8A8D91]",
-  muted:       "text-[#5A5C61]",
-  goalDefault: "bg-[#1C1C1F] text-[#8A8D91] hover:bg-[#252528] hover:text-[#F5F4F1]",
+  sub:         "text-[#BBBBc4]",
+  muted:       "text-[#aaaab3]",
+  goalDefault: "bg-[#1C1C1F] text-[#BBBBc4] hover:bg-[#252528] hover:text-[#F5F4F1]",
   resetBtn:    "bg-[#1C1C1F] text-[#F5F4F1] hover:bg-[#252528]",
   branchBox:   "rounded-[6px] border border-[#2C2C30] bg-[#141416] px-4 py-3 text-[13px] space-y-1.5",
-  branchMuted: "text-[#8A8D91]",
-  branchLink:  "text-[#8A8D91] hover:text-[#F5F4F1]",
+  branchMuted: "text-[#BBBBc4]",
+  branchLink:  "text-[#BBBBc4] hover:text-[#F5F4F1]",
   colorScheme: "dark" as "dark" | "light",
   doneBtn:     "bg-[#1C1C1F] text-[#F5F4F1] hover:bg-[#252528]",
 };
@@ -209,14 +209,23 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
       document.body.classList.toggle("booking-in-view", entry.isIntersecting);
     });
     observer.observe(contact);
+    const actions = document.querySelector("[data-branch-actions]");
+    const dock = document.querySelector<HTMLElement>("nav[data-booking-bar]");
+    const actionObserver = new IntersectionObserver(([entry]) => {
+      if (dock) dock.hidden = entry.intersectionRatio >= 0.9;
+    }, { rootMargin: "0px 0px -72px 0px", threshold: 0.9 });
+    if (actions) actionObserver.observe(actions);
     return () => {
       observer.disconnect();
+      actionObserver.disconnect();
+      if (dock) dock.hidden = false;
       document.body.classList.remove("booking-in-view");
     };
   }, []);
   const userChoseBranch = useRef(false);
   const [showHours, setShowHours] = useState(false);
   const hoursId = useId();
+  const fieldId = useId();
   const dateId = useId();
   const timeId = useId();
   const [locationSuggested, setLocationSuggested] = useState(false);
@@ -346,18 +355,15 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
   }
 
   return (
-    <section className={t.section}>
+    <section className={t.section + " booking-panel"}>
       <div className={`mx-auto max-w-6xl px-4 py-5 md:py-12 lg:grid ${compactDesktop ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-10 lg:py-8 xl:gap-14" : "lg:grid-cols-[1fr_480px] lg:gap-16 xl:gap-24"}`}>
 
         {/* ── 왼쪽: 소개 ── */}
-        <div className="mb-5 lg:mb-0 lg:sticky lg:top-24 lg:self-start">
+        <div className="mb-4 lg:mb-0 lg:sticky lg:top-24 lg:self-start">
           {backLink}
           <h2 className={`break-keep text-2xl font-black tracking-tight md:text-4xl ${t.heading}`}>
-            {lockBranch && form.branch + " "}{reservationType === "일일 체험" ? "원데이 체험" : "방문 상담"}
+            {lockBranch ? form.branch + " 예약" : "방문 예약"}
           </h2>
-          <p className={`mt-2 break-keep text-sm leading-6 ${t.sub}`}>
-            {reservationType === "일일 체험" ? "50분 · 현장 결제 30,000원 · 당일 등록 시 전액 차감" : "시설을 둘러보고 나에게 맞는 운동을 상담받으세요."}
-          </p>
           {form.branch && <figure className="m-0 mt-5 hidden lg:block">
             <div className="relative aspect-[16/8] max-h-64 overflow-hidden rounded-[6px] lg:aspect-[4/3] lg:max-h-none">
               <Image
@@ -375,7 +381,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
         {/* ── 오른쪽: 폼 ── */}
         <div>
           {/* 예약 유형 선택 */}
-          <div className={`mb-6 grid grid-cols-2 gap-3 ${compactDesktop ? "lg:mb-3 lg:[&>button]:py-2.5" : ""}`}>
+          <div role="group" aria-label="예약 유형" className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-500/15 p-1">
             {(["방문 상담", "일일 체험"] as const).map((type) => {
               const active = reservationType === type;
               return (
@@ -391,54 +397,48 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                     }));
                   }}
                   aria-pressed={active}
-                  className={`rounded-[6px] border p-4 text-left transition ${
-                    active
-                      ? `${t.card} border-t-2 border-t-[#D01E2E]`
-                      : `${t.card} ${t.cardHover}`
-                  }`}
+                  className={`inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-bold transition-colors ${active
+                    ? "bg-[#D01E2E] text-white shadow-sm"
+                    : t.sub + " hover:bg-neutral-500/10"}`}
                 >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span
-                      className={`h-4 w-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                        active ? "border-[#D01E2E]" : "border-[#4A4C50]"
-                      }`}
-                    >
-                      {active && <span className="h-2 w-2 rounded-full bg-[#D01E2E]" />}
-                    </span>
-                    <span className={`text-[13px] font-black ${active ? t.heading : t.sub}`}>
-                      {type === "일일 체험" ? "원데이 클래스" : type}
-                    </span>
-                  </div>
-                  {type === "방문 상담" ? (
-                    <p className={`ml-6 text-sm font-semibold ${t.heading}`}>시설·수업 안내</p>
-                  ) : (
-                    <>
-                      <p className={`ml-6 text-[18px] font-black ${t.heading}`}>30,000원</p>
-                      <p className="ml-6 break-keep text-xs font-semibold text-[#FF868F]">당일 등록 시 체험비 전액 차감</p>
-                    </>
-                  )}
+                  {active && <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                  {type === "일일 체험" ? "원데이 체험" : type}
                 </button>
               );
             })}
+          </div>
+
+          <div aria-live="polite" className={`my-4 min-h-12 break-keep text-sm leading-6 ${t.sub}`}>
+            {reservationType === "일일 체험" ? (
+              <>
+                <p className={`font-bold ${t.heading}`}>50분 수업 · <span className="whitespace-nowrap tabular-nums">30,000원</span> 현장 결제</p>
+                <p>당일 등록 시 체험비 전액 차감</p>
+              </>
+            ) : (
+              <>
+                <p className={`font-bold ${t.heading}`}>시설 둘러보기 · 수업 안내</p>
+                <p>운동 목표에 맞춰 상담해 드려요.</p>
+              </>
+            )}
           </div>
 
           <form onChange={() => {
             if (started.current) return;
             started.current = true;
             trackEvent("booking_input_start", { reservation_type: reservationType, page: window.location.pathname });
-          }} onSubmit={handleSubmit} className={`space-y-5 ${compactDesktop ? "lg:space-y-2.5 lg:[&_input]:min-h-10 lg:[&_input]:py-2 lg:[&_select]:min-h-10 lg:[&_select]:py-2 lg:[&_textarea]:h-12 lg:[&_textarea]:py-2 lg:[&_label]:mb-1" : ""}`}>
+          }} onSubmit={handleSubmit} className={`space-y-4 ${compactDesktop ? "lg:space-y-2.5 lg:[&_input]:min-h-10 lg:[&_input]:py-2 lg:[&_select]:min-h-10 lg:[&_select]:py-2 lg:[&_textarea]:h-12 lg:[&_textarea]:py-2 lg:[&_label]:mb-1" : ""}`}>
             {Object.entries(attribution ?? {}).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
             {/* 방문 지점 */}
             <div>
-              <label className={t.label}>방문 지점</label>
+              <label htmlFor={lockBranch ? undefined : fieldId + "-branch"} className={t.label}>방문 지점</label>
               {lockBranch ? <p className={t.input}>{form.branch}</p> : <select
-                required aria-label="방문 지점"
+                id={fieldId + "-branch"} required aria-label="방문 지점"
                 value={form.branch}
                 onChange={(e) => handleBranchChange(e.target.value)}
                 className={t.input}
                 style={{ colorScheme: t.colorScheme }}
               >
-                <option value="" disabled>방문할 지점을 선택해 주세요</option>
+                <option value="" disabled>지점을 선택해 주세요</option>
                 {Object.keys(branchData).map((b) => (
                   <option key={b}>{b}</option>
                 ))}
@@ -451,12 +451,12 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                     <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" stroke="currentColor" strokeWidth="1.8"/>
                     <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" strokeWidth="1.8"/>
                   </svg>
-                  <span>{branchInfo.address}</span>
+                  <span className="min-w-0 break-keep leading-5">{branchInfo.address}</span>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-x-4">
                   <a
                     href={`tel:${branchInfo.phone}`}
-                    className="flex items-center gap-1.5 text-[#D01E2E] font-semibold hover:underline"
+                    className={`inline-flex min-h-11 items-center gap-1.5 font-semibold hover:underline ${theme === "light" ? "text-[#B71C2B]" : "text-[#FF929C]"}`}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.38 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="1.8"/>
@@ -468,7 +468,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                     aria-expanded={showHours}
                     aria-controls={hoursId}
                     onClick={() => setShowHours((open) => !open)}
-                    className={`flex items-center gap-1.5 ${t.branchLink} transition`}
+                    className={`inline-flex min-h-11 items-center gap-1.5 ${t.branchLink} transition`}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
                       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.8"/>
@@ -482,7 +482,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
             </div>
 
             {/* 희망 날짜 / 시간 */}
-            <div className="reservation-date-time grid grid-cols-2 gap-2">
+            <div className="booking-fields grid gap-3">
               <div className="min-w-0">
                 <label htmlFor={dateId} className={t.label}>희망 날짜 <span className="text-[#D01E2E]">*</span></label>
                 <div className="relative">
@@ -497,7 +497,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                     className={t.input + " block h-12 min-w-0 max-w-full cursor-pointer py-0 " + (!form.reservation_date ? "[&::-webkit-datetime-edit]:opacity-0" : "")}
                   />
                   {!form.reservation_date && (
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center opacity-75">{form.branch ? "날짜 선택" : "지점 먼저 선택"}</span>
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center opacity-75">{form.branch ? "날짜 선택" : "지점 선택 후 이용"}</span>
                   )}
                 </div>
               </div>
@@ -512,7 +512,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                   className={t.input + " block h-12 min-w-0 max-w-full py-0"}
                   disabled={times.length === 0}
                 >
-                  <option value="">{form.reservation_date ? "시간 선택" : "날짜 먼저 선택"}</option>
+                  <option value="">{form.reservation_date ? "시간 선택" : "날짜 선택 후 이용"}</option>
                   {times.map((ti) => (
                     <option key={ti}>{ti}</option>
                   ))}
@@ -520,23 +520,23 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
               </div>
             </div>
             {/* 이름 / 연락처 */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="booking-fields grid gap-3">
               <div>
-                <label className={t.label}>이름 <span className="text-[#D01E2E]">*</span></label>
+                <label htmlFor={fieldId + "-name"} className={t.label}>이름 <span className="text-[#D01E2E]">*</span></label>
                 <input
                   required
-                  value={form.name}
+                  id={fieldId + "-name"} autoComplete="name" value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="이름 입력"
                   className={t.input}
                 />
               </div>
               <div>
-                <label className={t.label}>연락처 <span className="text-[#D01E2E]">*</span></label>
+                <label htmlFor={fieldId + "-phone"} className={t.label}>연락처 <span className="text-[#D01E2E]">*</span></label>
                 <input
                   required
                   type="tel"
-                  value={form.phone}
+                  id={fieldId + "-phone"} autoComplete="tel" value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="010-0000-0000"
                   className={t.input}
@@ -553,10 +553,10 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                   const active = form.goal === g;
                   return (
                     <button
-                      key={g}
+                      key={g} aria-pressed={active}
                       type="button"
                       onClick={() => setForm({ ...form, goal: active ? "" : g })}
-                      className={`rounded-full px-4 py-2 text-[13px] font-bold transition ${compactDesktop ? "lg:px-3 lg:py-1.5" : ""} ${
+                      className={`min-h-11 rounded-full px-3 py-2 text-[13px] font-bold transition ${compactDesktop ? "lg:px-3 lg:py-1.5" : ""} ${
                         active ? "bg-[#D01E2E] text-white" : t.goalDefault
                       }`}
                     >
@@ -569,10 +569,10 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
 
             {/* 문의사항 */}
             <div>
-              <label className={t.label}>문의사항 <span className={`${t.muted} font-normal`}>(선택)</span></label>
+              <label htmlFor={fieldId + "-message"} className={t.label}>문의사항 <span className={`${t.muted} font-normal`}>(선택)</span></label>
               <textarea
                 rows={3}
-                value={form.message}
+                id={fieldId + "-message"} value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder="궁금한 점을 남겨주세요."
                 className={t.input + " resize-none"}
@@ -589,7 +589,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
             {/* 체험 결제 안내 */}
             {reservationType === "일일 체험" && (
               <p className={`text-[12px] ${t.muted} leading-5`}>
-                원데이 클래스 30,000원은 현장에서 결제합니다. 당일 등록 시 체험비가 전액 차감됩니다. 체험만 하고 돌아가셔도 괜찮습니다.
+                회원권을 등록하지 않아도 체험만 하실 수 있어요.
               </p>
             )}
 
@@ -603,11 +603,11 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                 ? "접수 중..."
                 : reservationType === "방문 상담"
                 ? "방문 상담 예약"
-                : "원데이 클래스 예약"}
+                : "원데이 체험 예약"}
             </button>
 
             <p className={`text-center text-[12px] ${t.muted}`}>
-              신청 후 지점 담당자가 남겨주신 연락처로 전화 또는 문자로 예약 확정 안내를 드립니다.
+              신청 후 지점에서 전화나 문자로 예약을 확정해 드립니다.
             </p>
           </form>
         </div>
