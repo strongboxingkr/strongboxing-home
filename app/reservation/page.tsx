@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default async function ReservationPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
   const { type } = await searchParams;
   return (
-    <main className="min-h-screen bg-[#0E0E10] pt-20 text-white lg:pt-0">
-      <ConsultationForm suggestNearest compactDesktop backLink={<ReservationBackLink />} initialOneDay={type === "one-day"} />
+    <main className="min-h-screen bg-[#0E0E10] text-white lg:pt-0">
+      <ConsultationForm compactDesktop backLink={<ReservationBackLink />} initialOneDay={type === "one-day"} />
     </main>
   );
 }

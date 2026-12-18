@@ -57,7 +57,7 @@ const branches = [
     phone: "02-2060-1279",
     address: "서울시 구로구 개봉동 166-5번지 유원빌딩 지하 1층",
     landmark: "유원빌딩 지하 1층",
-    hours: ["평일 13:00–23:00", "토·일 휴무"],
+    hours: ["평일 13:00–23:00", "주말 운영 여부는 지점 문의"],
     review: "관장 직접 지도 · 고척동에서도 가까운 개봉동 복싱장",
     score: "4.9",
     reviewCount: 229,
@@ -69,7 +69,7 @@ const branches = [
   {
     slug: "sinjeong",
     name: "신정점",
-    image: "/images/branches/sinjeong.jpg",
+    image: "/uploads/blog/sinjeong/news/sinjeong-2027-winter-kids-boxing/group-class.jpg",
     phone: "02-2647-3373",
     address: "서울시 양천구 신정동 1021-7 태화상가 2층",
     landmark: "신정네거리 · 태화상가 2층",
@@ -246,8 +246,8 @@ export default async function HomePage() {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       ))}
       {/*<SplashScreen />*/}
-      <PopupBanner />
-      <main style={{ background: "#0E0E10", color: "#F5F4F1" }} className="min-h-screen">
+
+      <main style={{ background: "#0E0E10", color: "#F5F4F1" }} className="min-h-screen overflow-x-clip">
         <RevealObserver />
 
         <SiteHeader />
@@ -256,57 +256,28 @@ export default async function HomePage() {
             HERO — 좌: 카피 / 우: 소개 영상
         ══════════════════════════════════════ */}
         <section className="relative overflow-hidden" style={{ background: "#0E0E10", scrollMarginTop: "120px" }}>
-          {/* 배경 텍스처 — 도트 그리드 */}
-          <div className="pointer-events-none absolute inset-0"
-            style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.025) 1px, transparent 1px)", backgroundSize: "44px 44px" }} />
-          {/* 배경 그라디언트 — 왼쪽 빛 */}
-          <div className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(ellipse 70% 55% at 28% 50%, rgba(255,255,255,0.012) 0%, transparent 65%)" }} />
-          {/* 상단 레드 라인 */}
-          <div className="pointer-events-none absolute left-0 top-0 h-[2px] w-full" style={{ background: "#D01E2E" }} />
-
-          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-            <div className="grid min-h-[70vh] items-center gap-9 pb-12 pt-28 lg:grid-cols-[1fr_1.15fr] lg:gap-8 lg:pb-14 lg:pt-32">
-
-              {/* ── 왼쪽: 카피 ── */}
-              <div className="flex flex-col justify-center">
-                <p className="mb-4 text-xs font-semibold tracking-wide" style={{ color: "#8A8D91" }}>
-                  서울·경기 5개 지점
-                </p>
-
-                <h1 className="break-keep text-[clamp(30px,5.2vw,58px)] font-black leading-[1.12] tracking-[-.05em]">
-                  운동을 또 그만둘까 봐<br />
-                  등록부터 망설여진다면
+          <div className="mx-auto max-w-[1440px] px-5 md:px-10">
+            <div className="grid items-center gap-5 pb-7 pt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:py-32">
+              <div className="flex min-w-0 flex-col justify-center">
+                <p className="mb-3 text-sm font-bold text-[#FF868F]">서울·경기 5개 지점 · 초보자 환영</p>
+                <h1 className="break-keep text-[clamp(22px,6.6vw,38px)] lg:text-[clamp(32px,3.5vw,50px)] font-black leading-[1.2] tracking-[-.05em]">
+                  처음부터 잘할 필요 없어요.<br />
+                  복싱은 우리가 알려드릴게요.
                 </h1>
 
-                <div className="my-7 h-[2px] w-14" style={{ background: "#D01E2E" }} />
-
-                <p className="max-w-md text-sm leading-[2] md:text-base md:leading-[2.1]" style={{ color: "#C9C9C9", wordBreak: "keep-all" }}>
-                  <span style={{ color: "#F5F4F1", fontWeight: 700 }}>편한 시간에 와서, 내 진도대로 복싱을 배워요.</span>
-                </p>
-
-                <p className="mt-3 text-sm font-semibold text-[#C9C9C9] md:text-base">처음이라면 관장·코치가 기본 자세와 스텝부터 봐드립니다.</p>
-                <a href="/about" className="mt-2 w-fit text-sm font-semibold text-[#F5F4F1] underline decoration-[#D01E2E] underline-offset-4">스트롱복싱이 가르치는 방식 ↗</a>
-                <div className="mt-9 flex flex-wrap gap-3">
-                  <a href="#branches" className="btn-primary inline-flex items-center gap-2 rounded-[4px] bg-[#D01E2E] px-7 py-3.5 text-sm font-black text-white hover:bg-[#B71C2B]">
+                <p className="mt-4 max-w-md break-keep text-[15px] leading-6 text-zinc-200 md:text-lg">편한 시간에 오세요. 코치와 함께 기본 자세와 스텝부터 차근차근 배워요.</p>
+                <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
+                  <a href="#branches" className="inline-flex items-center justify-center gap-1 rounded-[4px] bg-[#D01E2E] px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-black text-white hover:bg-[#B71C2B]">
                     가까운 지점 보기 <span aria-hidden="true">→</span>
                   </a>
-                  <ReservationButton oneDay location="hero" className="rounded-[4px] border border-white/20 px-7 py-3.5 text-sm font-bold text-[#F5F4F1] hover:bg-white/10">
-                    원데이 체험 예약 <span aria-hidden="true">→</span>
+                  <ReservationButton oneDay location="hero" className="rounded-[4px] border border-white/20 px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-bold text-[#F5F4F1] hover:bg-white/10">
+                    원데이 체험 예약
                   </ReservationButton>
                 </div>
                 <p className="mt-4 text-xs leading-5 text-[#B5B5BC]"><strong>원데이 체험 30,000원</strong> · 당일 등록 시 체험비 전액 차감<br />회원권 가격은 지점에 문의해 주세요.</p>
 
-                <a href="#sbs-appearance" className="group mt-5 flex max-w-md items-center gap-3 rounded border border-white/15 bg-[#19191c] p-2.5 text-white transition-colors hover:border-[#FF868F]">
-                  <img src="/images/coaches/hansol-sbs.jpg" alt="" width={112} height={63} className="h-14 w-24 shrink-0 rounded-sm object-cover sm:h-[63px] sm:w-28" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold text-[#FF868F]">한솔 대표 SBS 출연</span>
-                    <span className="mt-1 block break-keep text-sm font-bold">랭킹송: 건강한가요</span>
-                  </span>
-                  <span aria-hidden="true" className="pr-1 text-lg">↓</span>
-                </a>
 
-                <div className="mt-8 grid gap-4 border-t border-white/15 pt-5 xl:grid-cols-3 xl:gap-0">
+                <div className="mt-5 grid gap-4 border-t border-white/15 pt-5 xl:grid-cols-3 xl:gap-0">
                   <dl className="grid grid-cols-2 divide-x divide-white/15 xl:col-span-2">
                     <div className="min-w-0 pr-3 sm:pr-6">
                       <dt className="text-xs font-semibold text-zinc-300 sm:text-sm">네이버 방문자 리뷰</dt>
@@ -321,26 +292,21 @@ export default async function HomePage() {
                       <dd className="mt-1 whitespace-nowrap text-[clamp(1.65rem,4vw,2.5rem)] font-black leading-none tracking-tight text-white"><MemberCount total={2374} /></dd>
                     </div>
                   </dl>
-                  <p className="flex flex-wrap gap-x-1.5 border-t border-white/15 pt-3 text-sm font-semibold text-zinc-300 xl:block xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                    <span className="xl:block">운영시간 내 </span><strong className="text-white xl:mt-1 xl:block xl:text-2xl xl:font-black">자유 방문</strong>
-                  </p>
+                  <a href="#sbs-appearance" className="hidden border-l border-white/15 pl-5 text-sm font-semibold text-zinc-300 xl:block">한솔 대표<span className="mt-1 block text-2xl font-black text-white">SBS 출연 ↘</span></a>
                 </div>
               </div>
 
-              <figure className="m-0 overflow-hidden rounded-[4px]">
+              <figure className="order-first -mx-5 overflow-hidden md:mx-0 md:rounded-lg lg:order-last">
                 <HomeHeroVideo />
               </figure>
             </div>
           </div>
         </section>
 
-        <div className="mx-auto grid max-w-[1440px] gap-2 px-6 pb-4 empty:hidden md:px-10">
-          <WinterPromotion branch="mokdong" />
-          <WinterPromotion branch="sinjeong" />
-        </div>
+
 
         <section id="branches" aria-labelledby="branch-title" className="mx-auto max-w-[1440px] scroll-mt-24 px-6 pb-10 pt-4 md:px-10">
-          <h2 id="branch-title" className="reveal mb-5 text-3xl font-black tracking-tight md:text-4xl">가까운 스트롱 찾기</h2>
+          <h2 id="branch-title" className="reveal mb-5 text-3xl font-black tracking-tight md:text-4xl">가까운 지점 찾기</h2>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             {branches.map((branch, index) => (
               <a
@@ -362,6 +328,11 @@ export default async function HomePage() {
               </a>
             ))}
           </div>
+          <div className="mt-4 grid gap-2 empty:hidden">
+            <PopupBanner />
+            <WinterPromotion branch="mokdong" />
+            <WinterPromotion branch="sinjeong" />
+          </div>
         </section>
 
         <section aria-labelledby="first-visit-title" className="mx-auto max-w-[1440px] border-t border-white/10 px-6 py-8 md:px-10">
@@ -369,8 +340,8 @@ export default async function HomePage() {
             <h2 id="first-visit-title" className="reveal text-2xl font-bold tracking-tight md:text-3xl">복싱 첫날 안내</h2>
             <div className="reveal d1 max-w-3xl space-y-3 break-keep text-sm leading-7 text-[#C9C9C9] md:text-base">
               <p><strong className="text-[#F5F4F1]">첫날에는 기본 자세와 스텝부터 배웁니다.</strong> 운영시간 내 편한 시간에 방문하면 관장·코치가 개인별 진도를 봐드립니다.</p>
-              <p>한솔 대표는 현역 프로 복서입니다. 지도진의 경력과 자격은 각 지점 소개에서 확인할 수 있습니다.</p>
-              <a href="#coaches" className="inline-block font-semibold text-[#F5F4F1] underline decoration-[#D01E2E] underline-offset-4">지도진 보기 →</a>
+              <p>편한 복장과 실내용 운동화를 준비해 주세요. 50분 원데이 체험은 현장에서 30,000원을 결제하고, 당일 등록하면 체험비 전액을 빼드립니다.</p>
+              <a href="/about" className="font-semibold text-white underline underline-offset-4">스트롱복싱 수업 방식 보기 →</a>
             </div>
           </div>
         </section>
@@ -447,7 +418,7 @@ export default async function HomePage() {
         {/* ══════════════════════════════════════
             HOW WE TRAIN
         ══════════════════════════════════════ */}
-        <section id="programs" className="px-6 py-24 md:px-8" style={{ background: "#141416", scrollMarginTop: "120px" }}>
+        <section id="programs" className="px-6 py-10 md:py-16 md:px-8" style={{ background: "#141416", scrollMarginTop: "120px" }}>
           <div className="mx-auto max-w-7xl">
             <div className="mb-8">
               <h2 className="reveal d1 font-black leading-[1.05]" style={{ fontSize: "clamp(34px, 5vw, 62px)", letterSpacing: "-0.05em" }}>
@@ -532,10 +503,10 @@ export default async function HomePage() {
         {/* ══════════════════════════════════════
             코치 소개
         ══════════════════════════════════════ */}
-        <section id="coaches" className="px-6 py-24 md:px-8" style={{ scrollMarginTop: "120px" }}>
+        <section id="coaches" className="px-6 py-10 md:py-16 md:px-8" style={{ scrollMarginTop: "120px" }}>
           <div className="mx-auto max-w-7xl">
             <div className="mb-14">
-              <p className="reveal mb-3 text-xs font-black tracking-[0.3em]" style={{ color: "#5A5C61" }}>COACH</p>
+              <p className="mb-3 text-xs font-black tracking-[0.3em]" style={{ color: "#5A5C61" }}>COACH</p>
               <h2 className="reveal d1 font-black leading-[0.88]" style={{ fontSize: "clamp(40px, 6vw, 72px)", letterSpacing: "-0.05em" }}>
                 직접 가르치는<br />전문 코치진.
               </h2>
@@ -615,37 +586,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ══════════════════════════════════════
-            FIRST VISIT
-        ══════════════════════════════════════ */}
-        <section className="px-6 py-24 md:px-8" style={{ background: "#141416" }}>
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-12">
-              <p className="reveal mb-3 text-xs font-black tracking-[0.3em]" style={{ color: "#5A5C61" }}>FIRST VISIT</p>
-              <h2 className="reveal d1 font-black" style={{ fontSize: "clamp(36px, 5vw, 56px)", letterSpacing: "-0.05em" }}>
-                처음 오면 어떻게 되나요?
-              </h2>
-            </div>
 
-            <div className="grid gap-3 md:grid-cols-4">
-              {[
-                ["01", "예약 또는 방문", "네이버·홈페이지로 예약하거나 바로 방문해도 됩니다"],
-                ["02", "편한 복장으로", "편한 복장과 실내용 운동화만 준비해주세요"],
-                ["03", "관장과 상담", "운동 목적·체력에 맞춰 맞춤 안내해드립니다"],
-                ["04", "바로 운동 시작", "처음 오셔도 기본 자세부터 천천히 알려드립니다"],
-              ].map(([step, title, desc], i) => (
-                <div key={step}
-                  className={`reveal d${i + 1} p-7 transition-all duration-300 hover:-translate-y-1`}
-                  style={{ borderRadius: 4, border: "1px solid rgba(255,255,255,0.07)", background: "#1A1A1C" }}>
-                  <p className="mb-6 text-2xl font-black" style={{ color: "#3A3A3E" }}>{step}</p>
-                  <h3 className="mb-2 text-base font-black" style={{ color: "#F5F4F1" }}>{title}</h3>
-                  <p className="text-sm leading-6" style={{ color: "#8A8D91" }}>{desc}</p>
-                </div>
-              ))}
-            </div>
-
-          </div>
-        </section>
 
 
 
@@ -654,10 +595,11 @@ export default async function HomePage() {
         {/* ══════════════════════════════════════
             공인 단체
         ══════════════════════════════════════ */}
-        <section className="px-6 py-24 md:px-8" style={{ background: "#0E0E10", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <details className="mx-auto max-w-7xl border-y border-white/10 px-6 py-5">
+          <summary className="cursor-pointer font-bold">복싱 단체 가입 현황과 선수 등록 안내</summary>
           <div className="mx-auto max-w-7xl">
             <div className="mb-12 text-center">
-              <p className="reveal mb-3 text-xs font-black tracking-[0.3em]" style={{ color: "#5A5C61" }}>CERTIFIED GYM</p>
+              <p className="mb-3 text-xs font-black tracking-[0.3em]" style={{ color: "#5A5C61" }}>CERTIFIED GYM</p>
               <h2 className="reveal d1 font-black" style={{ fontSize: "clamp(28px, 4vw, 40px)", letterSpacing: "-0.04em", color: "#F5F4F1" }}>
                 프로복싱 4개 단체 및 KABA 가입 체육관
               </h2>
@@ -716,7 +658,7 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+        </details>
 
 
         <div id="contact" style={{ scrollMarginTop: "120px" }}>

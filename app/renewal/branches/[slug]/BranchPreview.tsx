@@ -93,17 +93,17 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
                 {branchSlugs.map((item) => <li key={item}><Link href={"/" + item + menuSuffix} aria-current={item === slug ? "page" : undefined} className="block rounded px-3 py-2 text-sm hover:bg-white/10">{branchLanding[item].title.split(" 복싱장")[0]}점</Link></li>)}
               </ul>
             </details>
-            <a href="#contact" className={primary + " whitespace-nowrap sm:px-5"}>예약하기</a>
+            <a data-booking-header href="#contact" className={primary + " whitespace-nowrap sm:px-5"}>예약하기</a>
           </div>
         </nav>
       </header>
 
       <div className="mx-auto max-w-6xl space-y-4 px-4 pt-5 md:space-y-6 md:px-6 md:pt-4">
-        <section className="grid items-center gap-5 pb-2 md:grid-cols-[1.1fr_0.9fr] md:pb-7 md:pt-5">
-          <div>
-            <p className="text-sm font-bold text-[#FF868F]">{branch.region}</p>
-            <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight">{copy.heading}</h1>
-            <p className="mt-4 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
+        <section className="grid items-center gap-4 pb-2 md:grid-cols-[1.1fr_0.9fr] md:pb-7 md:pt-5">
+          <div className="md:row-start-1 md:col-start-1">
+            
+            <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight"><span className="mb-2 block text-sm font-bold text-[#FF868F]">{branch.area} 복싱장 · {branch.region}</span>스트롱복싱 {branch.name}</h1>
+            <p className="mt-2 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
             {(slug === "mokdong" || slug === "sinjeong") && (
               <div className="mt-4 empty:hidden">
                 <WinterPromotion branch={slug} />
@@ -125,7 +125,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             </div>
             <p className="mt-2 break-keep text-sm text-zinc-300">{copy.landmark} · <a href={phone} className="underline underline-offset-2">주차 문의</a></p>
           </div>
-          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_65%]" : slug === "cheolsan" ? "object-[center_25%]" : ""}`} />}
+          {representative && <img src={representative.src} alt={representative.label} fetchPriority="high" className={`order-first md:col-start-2 md:row-start-1 aspect-[2/1] w-full rounded-lg object-cover md:aspect-[4/3] ${slug === "sinjeong" ? "object-[center_65%]" : slug === "cheolsan" ? "object-[center_25%]" : ""}`} />}
         </section>
 
         {slug === "mokdong" && (
@@ -237,9 +237,9 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
         <footer className="py-4 text-center text-xs text-zinc-400">스트롱복싱 · {branch.name}</footer>
       </div>
 
-      <nav aria-label="빠른 문의 및 예약" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-white/15 bg-[#101012] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+      <nav data-booking-bar aria-label="빠른 문의 및 예약" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-white/15 bg-[#101012] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
         <a href={phone} className={secondary}>전화 문의</a>
-        <a href="#contact" className={primary}>{branch.name} 원데이·상담 예약</a>
+        <a href="#contact" className={primary}>체험·상담 예약</a>
       </nav>
     </main>
   );

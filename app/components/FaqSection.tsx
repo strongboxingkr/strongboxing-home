@@ -58,7 +58,7 @@ const faqJsonLd = {
 
 export default function FaqSection() {
   return (
-    <section className="bg-[#111214] px-5 py-28 text-white md:px-6">
+    <section className="bg-[#111214] px-5 py-10 md:py-16 text-white md:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -81,16 +81,10 @@ export default function FaqSection() {
 
         <div className="grid gap-4 md:grid-cols-2">
           {faqs.map((item) => (
-            <div
-              key={item.q}
-              className="rounded-[4px] border border-[#4A4C50]/30 bg-[#1A1A1C] p-7 transition-all duration-200 hover:border-[#4A4C50]/55"
-            >
-              <h3 className="mb-4 text-2xl font-black tracking-[-0.04em]">
-                {item.q}
-              </h3>
-
-              <p className="leading-[1.9] text-[#C9C9C9]">{item.a}</p>
-            </div>
+            <details key={item.q} className="self-start rounded border border-white/10 bg-[#1A1A1C] px-5">
+              <summary className="cursor-pointer py-4 text-base font-bold">{item.q}</summary>
+              <p className="pb-5 leading-7 text-zinc-300">{item.a}</p>
+            </details>
           ))}
         </div>
 

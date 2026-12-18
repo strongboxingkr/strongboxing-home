@@ -74,6 +74,11 @@ export async function POST(req: Request) {
       });
     }
 
+    const requested = Date.parse(`${reservation_date}T${reservation_time}:00+09:00`);
+    if (!Number.isFinite(requested) || requested <= Date.now()) {
+      return Response.json({ ok: false, message: "앞으로 방문할 날짜와 시간을 선택해 주세요." }, { status: 400 });
+    }
+
     if (booking_program === "mokdong-winter-morning" && (
       branch !== "목동점" || reservation_type !== "일일 체험" ||
       typeof name !== "string" || !name.trim() || name.length > 40 || /[<>&]/.test(name) ||

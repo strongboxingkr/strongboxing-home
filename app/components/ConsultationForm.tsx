@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import Image from "next/image";
 import Link from "next/link";
 import { reservationAttribution, type ReservationAttribution } from "@/lib/reservation-attribution";
-import { trackReservationComplete } from "@/lib/gtag";
+import { trackEvent, trackReservationComplete } from "@/lib/gtag";
 
 /* ── 지점 데이터 ─────────────────────────────────────────── */
 const branchData: Record<string, {
@@ -47,7 +47,7 @@ const branchData: Record<string, {
     slug: "gaebong",
     address: "서울 구로구 개봉동 166-5 유원빌딩 지하 1층",
     phone: "02-2060-1279",
-    hours: "평일 13:00–23:00 · 토·일 휴무",
+    hours: "평일 13:00–23:00 · 주말 운영 여부는 지점 문의",
     times: {
       1: ["13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00"],
       2: ["13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00"],
@@ -89,20 +89,20 @@ const branchData: Record<string, {
 const GOALS = ["다이어트", "체력 향상", "취미", "자녀 운동", "기타"];
 
 function getToday() {
-  return new Date().toISOString().split("T")[0];
+  return new Date(Date.now() + 9 * 3600000).toISOString().split("T")[0];
 }
 
 function getAvailableTimes(branch: string, dateString: string, type: ReservationType): string[] {
-  if (!dateString) return [];
+  if (!dateString || dateString < getToday()) return [];
   const date = new Date(dateString);
-  const day = date.getDay();
+  const day = date.getUTCDay();
   const allTimes = consultationSlots(branchData[branch]?.times[day] ?? [], type);
 
   // 오늘 날짜면 이미 지난 시간 제외
   if (dateString === getToday()) {
-    const now = new Date();
-    const currentH = now.getHours();
-    const currentM = now.getMinutes();
+    const now = new Date(Date.now() + 9 * 3600000);
+    const currentH = now.getUTCHours();
+    const currentM = now.getUTCMinutes();
     return allTimes.filter((t) => {
       const [h, m] = t.split(":").map(Number);
       return h > currentH || (h === currentH && m > currentM);
@@ -118,7 +118,7 @@ const DARK = {
   card:        "border border-[#2C2C30] bg-[#141416]",
   cardHover:   "hover:border-[#4A4C50]",
   input:       "w-full rounded-[6px] border border-[#2C2C30] bg-[#0E0E10] px-4 py-3.5 text-[#F5F4F1] placeholder-[#5A5C61] outline-none transition focus:border-[#D01E2E]",
-  label:       "block text-[12px] font-bold tracking-[0.08em] text-[#8A8D91] mb-1.5",
+  label:       "block text-[12px] font-bold tracking-[0.08em] text-zinc-300 mb-1.5",
   heading:     "text-[#F5F4F1]",
   sub:         "text-[#8A8D91]",
   muted:       "text-[#5A5C61]",
@@ -152,7 +152,7 @@ const LIGHT = {
 
 const facilityPhotos: Record<string, string> = {
   목동점: "/images/gallery/gallery-2.jpg",
-  신정점: "/images/branches/sinjeong.jpg",
+  신정점: "/uploads/blog/sinjeong/news/sinjeong-2027-winter-kids-boxing/group-class.jpg",
   개봉점: "/images/branches/gaebong.jpg",
   철산점: "/images/branches/cheolsan.jpg",
   영등포점: "/images/branches/yeongdeungpo.jpg",
@@ -188,6 +188,32 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    function record(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!link) return;
+      const page = window.location.pathname;
+      if (link.closest('#branches') && link.pathname.split('/').length === 2) trackEvent('branch_open', { branch: link.pathname.slice(1) });
+      if (link.protocol === 'tel:') trackEvent('phone_click', { page });
+      if (['booking.naver.com', 'm.booking.naver.com'].includes(link.hostname)) trackEvent('naver_reservation_click', { page });
+      if (new URL(link.href).searchParams.has('reserve')) trackEvent('reservation_click', { page, reservation_type: new URL(link.href).searchParams.get('reserve') });
+    }
+    document.addEventListener('click', record);
+    return () => document.removeEventListener('click', record);
+  }, []);
+  const started = useRef(false);
+  useEffect(() => {
+    const contact = document.getElementById("contact");
+    if (!contact) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle("booking-in-view", entry.isIntersecting);
+    });
+    observer.observe(contact);
+    return () => {
+      observer.disconnect();
+      document.body.classList.remove("booking-in-view");
+    };
+  }, []);
   const userChoseBranch = useRef(false);
   const [showHours, setShowHours] = useState(false);
   const hoursId = useId();
@@ -198,7 +224,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
   const [form, setForm] = useState({
     name: "",
     phone: "",
-    branch: previewBranch?.name ?? "목동점",
+    branch: previewBranch?.name ?? "",
     reservation_date: "",
     reservation_time: "",
     goal: "",
@@ -231,12 +257,14 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
   function handleBranchChange(branch: string) {
     userChoseBranch.current = true;
     setLocationSuggested(false);
+    trackEvent("booking_branch_select", { branch_name: branch });
     // 지점 변경 시 선택된 날짜·시간이 유효한지 재검증
     const newTimes = getAvailableTimes(branch, form.reservation_date, reservationType);
     const timeStillValid = newTimes.includes(form.reservation_time);
     setForm((f) => ({
       ...f,
       branch,
+      reservation_date: newTimes.length ? f.reservation_date : "",
       reservation_time: timeStillValid ? f.reservation_time : "",
     }));
   }
@@ -244,8 +272,8 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
   function handleDateChange(dateString: string) {
     userChoseBranch.current = true;
     const available = getAvailableTimes(form.branch, dateString, reservationType);
-    if (available.length === 0) {
-      alert("선택한 날짜는 해당 지점의 휴무일이거나 운영하지 않는 요일입니다.");
+    if (dateString && available.length === 0) {
+      alert("선택한 날짜에는 예약 가능한 시간이 없습니다. 다른 날짜를 선택해 주세요.");
       setForm((f) => ({ ...f, reservation_date: "", reservation_time: "" }));
       return;
     }
@@ -254,7 +282,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.reservation_time) {
+    if (!getAvailableTimes(form.branch, form.reservation_date, reservationType).includes(form.reservation_time)) {
       setError("희망 시간을 선택해주세요.");
       return;
     }
@@ -319,21 +347,21 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
 
   return (
     <section className={t.section}>
-      <div className={`mx-auto max-w-6xl px-5 py-16 md:py-24 lg:grid ${compactDesktop ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-10 lg:py-8 xl:gap-14" : "lg:grid-cols-[1fr_480px] lg:gap-16 xl:gap-24"}`}>
+      <div className={`mx-auto max-w-6xl px-4 py-5 md:py-12 lg:grid ${compactDesktop ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-10 lg:py-8 xl:gap-14" : "lg:grid-cols-[1fr_480px] lg:gap-16 xl:gap-24"}`}>
 
         {/* ── 왼쪽: 소개 ── */}
-        <div className="mb-10 lg:mb-0 lg:sticky lg:top-24 lg:self-start">
+        <div className="mb-5 lg:mb-0 lg:sticky lg:top-24 lg:self-start">
           {backLink}
-          <h2 className={`break-keep text-3xl font-black tracking-tight md:text-4xl ${t.heading}`}>
-            방문 상담·원데이 클래스
+          <h2 className={`break-keep text-2xl font-black tracking-tight md:text-4xl ${t.heading}`}>
+            {lockBranch && form.branch + " "}{reservationType === "일일 체험" ? "원데이 체험" : "방문 상담"}
           </h2>
-          <p className={`mt-3 break-keep text-sm leading-7 ${t.sub}`}>
-            시설을 둘러보고 나에게 맞는 운동을 상담받으세요.
+          <p className={`mt-2 break-keep text-sm leading-6 ${t.sub}`}>
+            {reservationType === "일일 체험" ? "50분 · 현장 결제 30,000원 · 당일 등록 시 전액 차감" : "시설을 둘러보고 나에게 맞는 운동을 상담받으세요."}
           </p>
-          <figure className="m-0 mt-5">
+          {form.branch && <figure className="m-0 mt-5 hidden lg:block">
             <div className="relative aspect-[16/8] max-h-64 overflow-hidden rounded-[6px] lg:aspect-[4/3] lg:max-h-none">
               <Image
-                src={facilityPhotos[form.branch] ?? facilityPhotos["목동점"]}
+                src={facilityPhotos[form.branch]}
                 alt={`스트롱복싱 ${form.branch} 시설 내부`}
                 fill
                 sizes="(min-width: 1024px) 45vw, 100vw"
@@ -341,7 +369,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
               />
             </div>
             <figcaption className={`mt-2 text-xs ${t.sub}`}>스트롱복싱 {form.branch} 시설</figcaption>
-          </figure>
+          </figure>}
         </div>
 
         {/* ── 오른쪽: 폼 ── */}
@@ -356,6 +384,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                   type="button"
                   onClick={() => {
                     setReservationType(type);
+                    trackEvent("booking_type_select", { reservation_type: type });
                     setForm((f) => ({
                       ...f,
                       reservation_time: getAvailableTimes(f.branch, f.reservation_date, type).includes(f.reservation_time) ? f.reservation_time : "",
@@ -385,7 +414,7 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                   ) : (
                     <>
                       <p className={`ml-6 text-[18px] font-black ${t.heading}`}>30,000원</p>
-                      <p className="ml-6 text-[11px] font-semibold text-[#D01E2E]">당일 등록 시 체험비 전액 차감</p>
+                      <p className="ml-6 break-keep text-xs font-semibold text-[#FF868F]">당일 등록 시 체험비 전액 차감</p>
                     </>
                   )}
                 </button>
@@ -393,25 +422,30 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
             })}
           </div>
 
-          <form onSubmit={handleSubmit} className={`space-y-5 ${compactDesktop ? "lg:space-y-2.5 lg:[&_input]:min-h-10 lg:[&_input]:py-2 lg:[&_select]:min-h-10 lg:[&_select]:py-2 lg:[&_textarea]:h-12 lg:[&_textarea]:py-2 lg:[&_label]:mb-1" : ""}`}>
+          <form onChange={() => {
+            if (started.current) return;
+            started.current = true;
+            trackEvent("booking_input_start", { reservation_type: reservationType, page: window.location.pathname });
+          }} onSubmit={handleSubmit} className={`space-y-5 ${compactDesktop ? "lg:space-y-2.5 lg:[&_input]:min-h-10 lg:[&_input]:py-2 lg:[&_select]:min-h-10 lg:[&_select]:py-2 lg:[&_textarea]:h-12 lg:[&_textarea]:py-2 lg:[&_label]:mb-1" : ""}`}>
             {Object.entries(attribution ?? {}).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
             {/* 방문 지점 */}
             <div>
               <label className={t.label}>방문 지점</label>
               {lockBranch ? <p className={t.input}>{form.branch}</p> : <select
-                aria-label="방문 지점"
+                required aria-label="방문 지점"
                 value={form.branch}
                 onChange={(e) => handleBranchChange(e.target.value)}
                 className={t.input}
                 style={{ colorScheme: t.colorScheme }}
               >
+                <option value="" disabled>방문할 지점을 선택해 주세요</option>
                 {Object.keys(branchData).map((b) => (
                   <option key={b}>{b}</option>
                 ))}
               </select>}
               {locationSuggested && <p className={`mt-2 text-xs ${t.sub}`}>현재 위치에서 가까운 지점을 선택했어요. 다른 지점으로 바꿀 수 있어요.</p>}
               {/* 지점 정보 */}
-              <div className={`mt-2 ${t.branchBox} ${compactDesktop ? "lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-3 lg:gap-y-1 lg:space-y-0 lg:py-1.5" : ""}`}>
+              {branchInfo && <><div className={`mt-2 ${t.branchBox} ${compactDesktop ? "lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-3 lg:gap-y-1 lg:space-y-0 lg:py-1.5" : ""}`}>
                 <div className={`flex items-start gap-2 ${t.branchMuted}`}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 mt-0.5">
                     <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" stroke="currentColor" strokeWidth="1.8"/>
@@ -444,9 +478,47 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
                   </button>
                 </div>
               </div>
-              <p id={hoursId} hidden={!showHours} className={`mt-2 break-keep text-xs leading-5 ${t.heading}`}>{form.branch} · {branchData[form.branch].hours}</p>
+              <p id={hoursId} hidden={!showHours} className={`mt-2 break-keep text-xs leading-5 ${t.heading}`}>{form.branch} · {branchData[form.branch].hours}</p></>}
             </div>
 
+            {/* 희망 날짜 / 시간 */}
+            <div className="reservation-date-time grid grid-cols-2 gap-2">
+              <div className="min-w-0">
+                <label htmlFor={dateId} className={t.label}>희망 날짜 <span className="text-[#D01E2E]">*</span></label>
+                <div className="relative">
+                  <input
+                    id={dateId}
+                    required
+                    type="date" disabled={!form.branch}
+                    min={getToday()}
+                    value={form.reservation_date}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    style={{ colorScheme: t.colorScheme }}
+                    className={t.input + " block h-12 min-w-0 max-w-full cursor-pointer py-0 " + (!form.reservation_date ? "[&::-webkit-datetime-edit]:opacity-0" : "")}
+                  />
+                  {!form.reservation_date && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center opacity-75">{form.branch ? "날짜 선택" : "지점 먼저 선택"}</span>
+                  )}
+                </div>
+              </div>
+              <div className="min-w-0">
+                <label htmlFor={timeId} className={t.label}>희망 시간 <span aria-hidden="true" className="text-[#D01E2E]">*</span></label>
+                <select
+                  id={timeId}
+                  required
+                  value={form.reservation_time}
+                  onChange={(e) => setForm({ ...form, reservation_time: e.target.value })}
+                  style={{ colorScheme: t.colorScheme }}
+                  className={t.input + " block h-12 min-w-0 max-w-full py-0"}
+                  disabled={times.length === 0}
+                >
+                  <option value="">{form.reservation_date ? "시간 선택" : "날짜 먼저 선택"}</option>
+                  {times.map((ti) => (
+                    <option key={ti}>{ti}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
             {/* 이름 / 연락처 */}
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -472,44 +544,6 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
               </div>
             </div>
 
-            {/* 희망 날짜 / 시간 */}
-            <div className="reservation-date-time grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="min-w-0">
-                <label htmlFor={dateId} className={t.label}>희망 날짜 <span className="text-[#D01E2E]">*</span></label>
-                <div className="relative">
-                  <input
-                    id={dateId}
-                    required
-                    type="date"
-                    min={getToday()}
-                    value={form.reservation_date}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                    style={{ colorScheme: t.colorScheme }}
-                    className={t.input + " block h-12 min-w-0 max-w-full cursor-pointer py-0 " + (!form.reservation_date ? "[&::-webkit-datetime-edit]:opacity-0" : "")}
-                  />
-                  {!form.reservation_date && (
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center opacity-75">날짜 선택</span>
-                  )}
-                </div>
-              </div>
-              <div className="min-w-0">
-                <label htmlFor={timeId} className={t.label}>희망 시간 <span aria-hidden="true" className="text-[#D01E2E]">*</span></label>
-                <select
-                  id={timeId}
-                  required
-                  value={form.reservation_time}
-                  onChange={(e) => setForm({ ...form, reservation_time: e.target.value })}
-                  style={{ colorScheme: t.colorScheme }}
-                  className={t.input + " block h-12 min-w-0 max-w-full py-0"}
-                  disabled={times.length === 0}
-                >
-                  <option value="">{form.reservation_date ? "시간 선택" : "날짜 먼저 선택"}</option>
-                  {times.map((ti) => (
-                    <option key={ti}>{ti}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
 
             {/* 운동 목적 */}
             <div>

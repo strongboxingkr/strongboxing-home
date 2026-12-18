@@ -255,3 +255,6 @@ button[type="button"] {
     line-height: 1.6;
   }
 }
+
+body.booking-in-view [data-booking-header] { visibility: hidden; }
+body.booking-in-view [data-booking-bar] { display: none; }
