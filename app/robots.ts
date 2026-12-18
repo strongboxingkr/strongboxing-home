@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const DISALLOW = ["/admin", "/admin-login", "/hq", "/blog?*", "/feed.xml"];
+const DISALLOW = ["/admin", "/admin-login", "/hq", "/blog?*"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
