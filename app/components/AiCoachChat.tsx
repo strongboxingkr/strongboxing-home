@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -108,9 +108,9 @@ export default function AiCoachChat() {
     <>
       <button
         onClick={() => setOpen((v) => !v)}
-        data-booking-bar={!open || undefined} className="fixed bottom-32 right-4 z-[9999] rounded-full border border-white/25 bg-[#17171A] px-3 py-2 text-sm font-black text-white shadow-lg transition hover:bg-[#B71C2B] md:bottom-5 md:right-5"
+        data-booking-bar={!open || undefined} className={`${open ? "fixed bottom-32" : "inline-flex"} md:fixed right-4 z-[9999] rounded-full border border-white/25 bg-[#17171A] px-3 py-2 text-sm font-black text-white shadow-lg transition hover:bg-[#B71C2B] md:bottom-5 md:right-5`}
       >
-        💬 AI 복싱 상담
+        {open ? "상담 닫기 ✕" : "AI에게 복싱 질문하기 →"}
       </button>
 
       {open && (

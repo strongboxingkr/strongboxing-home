@@ -101,7 +101,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
       <div className="mx-auto max-w-6xl space-y-4 px-4 pt-5 md:space-y-6 md:px-6 md:pt-4">
         <section className="grid items-center gap-4 pb-2 md:grid-cols-[1.1fr_0.9fr] md:pb-7 md:pt-5">
           <div className="md:row-start-1 md:col-start-1">
-            
+
             <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight"><span className="mb-2 block text-sm font-bold text-[#FF868F]">{branch.area} 복싱장 · {branch.region}</span>스트롱복싱 {branch.name}</h1>
             <p className="mt-2 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
             {(slug === "mokdong" || slug === "sinjeong") && (

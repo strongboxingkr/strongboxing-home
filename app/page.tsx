@@ -346,6 +346,7 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <div className="mx-auto max-w-[1440px] px-6 pb-6 md:pb-0"><AiCoachChat /></div>
         <section id="story" aria-labelledby="story-title" className="mx-auto max-w-[1440px] scroll-mt-24 border-t border-white/10 px-6 pb-12 pt-8 md:px-10">
           <div className="grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-9">
             <span id="naver-reviews" className="block absolute -mt-2 scroll-mt-24" />
@@ -665,7 +666,7 @@ export default async function HomePage() {
           <ConsultationForm />
         </div>
 
-        <AiCoachChat />
+
 
         <FloatingCTA />
 
