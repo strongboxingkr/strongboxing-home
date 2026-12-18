@@ -251,7 +251,7 @@ export function TabSection({
     return () => window.removeEventListener("hashchange", selectLinkedTab);
   }, [hash, linkedIndex]);
   return (
-    <div>
+    <div className="min-w-0 w-full">
       <div
         className="mb-5 flex flex-wrap justify-between gap-x-1 sm:mb-8 sm:justify-start sm:gap-6"
         style={{ borderBottom: dark ? "1px solid rgba(255,255,255,0.08)" : "1px solid #E8E6DF" }}

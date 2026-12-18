@@ -112,7 +112,13 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-[#161618] px-3 py-3 text-sm leading-5 sm:px-4">
               <dt className="font-semibold text-zinc-400">운영시간</dt>
               <dd className="break-keep font-semibold text-white">
-                {branch.hours.map((hours) => <span key={hours} className="block">{hours.replace("–24:00", "–밤 12시")}</span>)}
+                {branch.hours.map((hours) => {
+                  const [schedule, pause] = hours.split(" (");
+                  return <span key={hours} className="block tabular-nums">
+                    {schedule.replace("–24:00", "–밤 12시")}
+                    {pause && <span className="block text-zinc-300">({pause}</span>}
+                  </span>;
+                })}
               </dd>
               <dt className="font-semibold text-zinc-400">방문·입문</dt>
               <dd className="break-keep text-zinc-100">운영시간 내 자유 방문 · 처음이면 기본 자세와 스텝부터</dd>
@@ -237,7 +243,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
         <footer className="py-4 text-center text-xs text-zinc-400">스트롱복싱 · {branch.name}</footer>
       </div>
 
-      <nav data-booking-bar aria-label="빠른 문의 및 예약" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-white/15 bg-[#101012] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+      <nav hidden data-booking-bar aria-label="빠른 문의 및 예약" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-white/15 bg-[#101012] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
         <a href={phone} className={secondary}>전화 문의</a>
         <a href="#contact" className={primary}>체험·상담 예약</a>
       </nav>

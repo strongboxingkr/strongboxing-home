@@ -212,8 +212,8 @@ export default function ConsultationForm({ theme = "dark", previewBranch, sugges
     const actions = document.querySelector("[data-branch-actions]");
     const dock = document.querySelector<HTMLElement>("nav[data-booking-bar]");
     const actionObserver = new IntersectionObserver(([entry]) => {
-      if (dock) dock.hidden = entry.intersectionRatio >= 0.9;
-    }, { rootMargin: "0px 0px -72px 0px", threshold: 0.9 });
+      if (dock) dock.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+    }, { rootMargin: "-56px 0px 0px 0px" });
     if (actions) actionObserver.observe(actions);
     return () => {
       observer.disconnect();
