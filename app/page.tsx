@@ -69,6 +69,7 @@ const branches = [
   {
     slug: "sinjeong",
     name: "신정점",
+    cardImage: "/images/sinjeong/home-ring.webp",
     image: "/uploads/blog/sinjeong/news/sinjeong-2027-winter-kids-boxing/group-class.jpg",
     phone: "02-2647-3373",
     address: "서울시 양천구 신정동 1021-7 태화상가 2층",
@@ -314,7 +315,13 @@ export default async function HomePage() {
                 href={`/${branch.slug}`}
                 className={`reveal d${index + 1} group overflow-hidden rounded-[4px] border border-white/10 bg-[#151517] hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D01E2E]`}
               >
-                <img src={branch.image} alt="" loading="lazy" className="aspect-[2.2/1] w-full object-cover" />
+                <img
+                  src={branch.cardImage ?? branch.image}
+                  alt={branch.cardImage ? "신정점 복싱 링과 샌드백, 웨이트 공간" : ""}
+                  loading="lazy"
+                  className="aspect-[2.2/1] w-full object-cover"
+                  style={branch.cardImage ? { objectPosition: "50% 43%" } : undefined}
+                />
                 <div className="px-3.5 py-3">
                   <span className="flex items-center justify-between gap-2 text-[15px] font-bold">
                     {branch.name}
