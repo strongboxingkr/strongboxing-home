@@ -31,7 +31,8 @@ export const metadata: Metadata = {
     "철산 복싱","철산동 복싱","광명 복싱","광명 여성 복싱",
     "신정 복싱","신정동 복싱","영등포 복싱","관장 직접 지도","스트레스 해소 복싱",
   ],
-  alternates: { canonical: "https://strongboxing.kr" },
+  alternates: { canonical: "https://strongboxing.kr",types:{"application/rss+xml":"https://strongboxing.kr/feed.xml"} },
+  robots:{index:true,follow:true,"max-image-preview":"large"},
   openGraph: {
     title: "스트롱복싱 | 서울·경기 복싱장 — 복싱 PT·다이어트 복싱·초보자 복싱",
     description: "서울·경기 5개 지점 복싱장. 다이어트 복싱·복싱 PT·초보자 복싱 수업. 목동·개봉·철산·신정·영등포점 운영. 관장 직접 지도. 원데이 클래스 30,000원.",
@@ -151,10 +152,27 @@ const homeJsonLd = [
     "@type": "WebSite",
     name: "스트롱복싱",
     url: "https://strongboxing.kr",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: "https://strongboxing.kr/blog?q={search_term_string}" },
-      "query-input": "required name=search_term_string",
+    "@id":"https://strongboxing.kr/#website",
+    inLanguage:"ko-KR",
+    publisher:{"@id":"https://strongboxing.kr/#organization"},
+  },
+  {
+    "@context":"https://schema.org",
+    "@type":"WebPage",
+    "@id":"https://strongboxing.kr/#home",
+    url:"https://strongboxing.kr/",
+    name:"스트롱복싱",
+    isPartOf:{"@id":"https://strongboxing.kr/#website"},
+    about:{"@id":"https://strongboxing.kr/#organization"},
+    mainEntity:{
+      "@type":"ItemList",name:"가까운 지점 찾기",
+      itemListElement:branches.map((b,i)=>({
+        "@type":"ListItem",position:i+1,
+        item:{"@type":"ExerciseGym","@id":"https://strongboxing.kr/"+b.slug+"#localbusiness",
+          name:"스트롱복싱 "+b.name,url:"https://strongboxing.kr/"+b.slug,
+          image:"https://strongboxing.kr"+(b.cardImage||b.image),telephone:b.phone,
+          address:{"@type":"PostalAddress",streetAddress:b.address,addressCountry:"KR"}}
+      }))
     },
   },
   {

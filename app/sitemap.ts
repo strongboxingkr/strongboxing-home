@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     "",
     "/blog",
+    "/about",
     "/reservation",
     "/tools/boxing-calorie",
     ...branchSlugs.map((slug) => "/" + slug),
@@ -27,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = routes.map((route) => ({
     url: `${baseUrl}${route}`,
-    images: branchSlugs.some(s=>route==="/"+s)?[baseUrl+"/images/branches/search"+route+".jpg"]:undefined,
+    images: route==="" ? [baseUrl+"/images/home-hero-poster.webp?v=4"] : branchSlugs.some(s=>route==="/"+s)?[baseUrl+"/images/branches/search"+route+".jpg"]:undefined,
     changeFrequency: "daily" as const,
     priority: route === "" ? 1 : branchSlugs.some((slug) => route === "/" + slug) ? 0.9 : 0.8,
   }));

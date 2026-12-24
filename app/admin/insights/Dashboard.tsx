@@ -39,6 +39,22 @@ export default function Dashboard({branches,today,unavailable}:{branches:Branch[
  {unavailable&&<p role="alert">예약 통계를 읽지 못했습니다. 예약 관리에서 확인해 주세요.</p>}
  <div className={s.row}><div className={s.row}>{[{slug:"",name:"전체"},...branches].map(b=><button key={b.slug} aria-pressed={branch===b.slug} onClick={()=>{setBranch(b.slug);setManual("");setCopied("")}}>{b.name}</button>)}</div>
  <select aria-label="조회 기간" value={days} onChange={e=>setDays(+e.target.value)}>{[7,30,90].map(d=><option key={d} value={d}>최근 {d}일</option>)}</select></div>
+ <section id="website-results">
+ <h2>우리 홈페이지는 몇 번째에 보일까요?</h2>
+ <p>네이버 웹문서 상위 20개에서 strongboxing.kr이 처음 나온 순서예요. 숫자를 누르면 해당 글이 열려요. 아래 순위는 기간 선택과 관계없이 최신 조회 기준이에요.</p>
+ {visible.map(b=><details key={b.slug} open={!!branch}>
+ <summary>{b.name} · 홈페이지 상위 5개 진입 {b.terms.filter(t=>(t.signal?.webkr?.[0]?.position??99)<=5).length}건</summary>
+ <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-1 py-2 text-center text-xs text-slate-500"><span>검색어</span><span>홈페이지</span><span>지역 검색</span></div>
+ {b.terms.map(t=>{
+ const web=t.signal?.webkr,hit=web?.[0],local=t.history.at(-1);
+ return <div key={t.term} className="grid grid-cols-[1.4fr_1fr_1fr] items-center gap-1 border-t border-slate-100 py-3 text-center text-sm">
+ <b>{t.term}</b>
+ {hit?<a target="_blank" rel="noreferrer" href={hit.link}>{hit.position}번째 ↗</a>:web?"20개 미확인":"자료 없음"}
+ <span>{!local||local.error||Date.parse(today)-Date.parse(local.date.slice(0,10))>86400000?"자료 없음":local.rank?local.rank+"위":"5개 미확인"}</span>
+ </div>})}
+ <p>웹문서 {b.terms[0].signal?.date||"대기 중"} · 지역 검색 {b.terms[0].history.at(-1)?.date.slice(0,10)||"대기 중"}</p>
+ </details>)}
+ </section>
  <section id="opportunities">
  <h2>어디에 홍보하면 좋을까요?</h2>
  <p>오늘과 어제 중 가장 최근 지역 검색 결과를 지난 7일 내 직전 정상 조회와 비교해요. 새 키워드는 매일 오전 9시 25분에 따로 확인해요.</p>

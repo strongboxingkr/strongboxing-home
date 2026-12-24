@@ -18,6 +18,8 @@ const geistMono = Geist_Mono({
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": "https://strongboxing.kr/#organization",
+  logo:"https://strongboxing.kr/icon-192.png",
   name: "스트롱복싱",
   url: "https://strongboxing.kr",
   image: "https://strongboxing.kr/og.png",
