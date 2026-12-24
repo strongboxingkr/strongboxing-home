@@ -74,40 +74,6 @@ export default function SiteHeader() {
     return isHome && activeId === item.id;
   };
 
-  const renderLink = (item: NavItem) => {
-    const active = isActive(item);
-    const cls =
-      `nav-link${active ? " nav-active" : ""} relative whitespace-nowrap pb-0.5 text-sm font-semibold transition-colors hover:text-white`;
-    const color = active ? "#F5F4F1" : "#8A8D91";
-    const dot = active ? (
-      <span
-        className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2px] w-full rounded-full"
-        style={{ background: "#D01E2E" }}
-      />
-    ) : null;
-
-    if ("href" in item) {
-      return (
-        <a key={item.label} href={item.href} className={cls} style={{ color }}>
-          {item.label}
-          {dot}
-        </a>
-      );
-    }
-    return (
-      <button
-        key={item.label}
-        type="button"
-        onClick={() => handleNavClick(item.id)}
-        className={cls}
-        style={{ color }}
-      >
-        {item.label}
-        {dot}
-      </button>
-    );
-  };
-
   return (
     <header
       className="fixed left-0 top-0 z-50 w-full"
@@ -117,42 +83,73 @@ export default function SiteHeader() {
         borderBottom: "1px solid rgba(255,255,255,0.06)",
       }}
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 px-6 py-4 lg:gap-x-10">
-        <div className="flex items-center justify-between gap-4">
-          <a href="/" aria-label="스트롱복싱 홈" className="flex shrink-0 items-center gap-1 min-[480px]:gap-2.5">
-            <img src="/icon.png" alt="스트롱복싱" className="h-7 w-7 object-contain" />
-            <div className="hidden min-[412px]:flex flex-col leading-none">
-              <span className="text-[12px] min-[480px]:text-[15px] font-black tracking-[0.08em] text-[#F5F4F1]">STRONG</span>
-              <span className="text-[7px] min-[480px]:text-[9px] font-black tracking-[0.22em] text-[#D01E2E]">— BOXING —</span>
-            </div>
-          </a>
-          <nav aria-label="브랜드와 지점" className="hidden lg:contents">
-            {NAV.slice(0, 3).map(renderLink)}
-          </nav>
-        </div>
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+        {/* 로고 */}
+        <a href="/" className="flex shrink-0 items-center gap-2.5">
+          <img src="/icon.png" alt="스트롱복싱" className="h-7 w-7 object-contain" />
+          <div className="flex flex-col leading-none">
+            <span className="text-[15px] font-black tracking-[0.08em] text-[#F5F4F1]">STRONG</span>
+            <span className="text-[9px] font-black tracking-[0.22em] text-[#D01E2E]">— BOXING —</span>
+          </div>
+        </a>
 
-        <ReservationButton className="btn-primary inline-flex items-center justify-center whitespace-nowrap rounded-[4px] bg-[#D01E2E] px-5 py-2.5 text-center text-sm font-black text-white hover:bg-[#B71C2B]">
-          방문 상담 예약
-        </ReservationButton>
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-6 lg:flex">
+          {NAV.map((item) => {
+            const active = isActive(item);
+            const cls =
+              `nav-link${active ? " nav-active" : ""} relative pb-0.5 text-sm font-semibold transition-colors hover:text-white`;
+            const color = active ? "#F5F4F1" : "#8A8D91";
+            const dot = active ? (
+              <span
+                className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2px] w-full rounded-full"
+                style={{ background: "#D01E2E" }}
+              />
+            ) : null;
 
-        <nav aria-label="스트롱복싱 안내" className="hidden items-center justify-between gap-4 lg:flex">
-          {NAV.slice(3).map(renderLink)}
+            if ("href" in item) {
+              return (
+                <a key={item.label} href={item.href} className={cls} style={{ color }}>
+                  {item.label}
+                  {dot}
+                </a>
+              );
+            }
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => handleNavClick(item.id)}
+                className={cls}
+                style={{ color }}
+              >
+                {item.label}
+                {dot}
+              </button>
+            );
+          })}
         </nav>
-        <button
-          type="button"
-          aria-label="메뉴 열기"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-expanded={mobileOpen}
-          className="flex justify-self-end h-9 w-9 items-center justify-center rounded-[4px] lg:hidden"
-          style={{ border: "1px solid rgba(255,255,255,0.1)", color: "#8A8D91" }}
-        >
-          {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
+
+        {/* Right: CTA + hamburger */}
+        <div className="flex items-center gap-3">
+          <ReservationButton className="btn-primary hidden rounded-[4px] bg-[#D01E2E] px-5 h-10 text-sm font-black text-white hover:bg-[#B71C2B] lg:inline-flex items-center justify-center text-center whitespace-nowrap">
+            <span className="block leading-none" style={{ transform: "translate(-0.055em, 0.03em)" }}>방문 상담 예약</span>
+          </ReservationButton>
+
+          <button
+            type="button"
+            aria-label="메뉴 열기"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="flex h-9 w-9 items-center justify-center rounded-[4px] lg:hidden"
+            style={{ border: "1px solid rgba(255,255,255,0.1)", color: "#8A8D91" }}
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}
       <div
-        inert={!mobileOpen}
         className={`overflow-hidden transition-all duration-300 lg:hidden ${mobileOpen ? "max-h-screen" : "max-h-0"}`}
         style={{ borderTop: mobileOpen ? "1px solid rgba(255,255,255,0.06)" : "none", background: "rgba(14,14,16,0.97)" }}
       >
@@ -198,8 +195,8 @@ export default function SiteHeader() {
           })}
 
           <div className="pb-4 pt-3">
-            <ReservationButton className="btn-primary w-full rounded-[4px] bg-[#D01E2E] py-3.5 text-sm font-black text-white hover:bg-[#B71C2B]">
-              방문 상담 예약
+            <ReservationButton className="btn-primary flex items-center justify-center text-center whitespace-nowrap w-full rounded-[4px] bg-[#D01E2E] h-12 text-sm font-black text-white hover:bg-[#B71C2B]">
+              <span className="block leading-none" style={{ transform: "translate(-0.055em, 0.03em)" }}>방문 상담 예약</span>
             </ReservationButton>
           </div>
         </nav>

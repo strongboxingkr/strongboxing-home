@@ -1,50 +1,88 @@
-import {readSignals} from "../insights/signals";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import Papa from "papaparse";
-import branches from "../insights/branches.json";
+import { randomUUID } from "node:crypto";
+import {db} from "@/lib/db";
+import type {RowDataPacket} from "mysql2";
+import {getStats} from "../insights/stats";
+import targets from "../insights/branches.json";
+import {suggest, dayAt, steps, topicCount, copyFor, type Article, type Result, type Done} from "./plan";
 
 export const dynamic="force-dynamic";
-export async function GET(){
-  const day=Math.floor((Date.now()+32400000)/86400000);
-  const date=(n:number)=>new Date(n*86400000).toISOString().slice(0,10);
-  const file=await fs.readFile(path.join(os.homedir(),"strong-rank","rank_history.csv"),"utf8").catch(()=>"");
-  const rows=Papa.parse<string[]>(file,{skipEmptyLines:true}).data.slice(1);
-  const signals=await readSignals();
-  const options=Object.entries(branches).flatMap(([slug,b])=>b.terms.map(term=>{
-    const records=new Map<string,number>();
-    for(const [stamp,name,key,source,value,state] of rows){
-      const d=stamp?.slice(0,10);
-      if(name!==b.name||key!==term||source!=="local_api"||!d||d>date(day)||d<date(day-7)) continue;
-      if(state==="ok"&&/^[1-5]$/.test(value)) records.set(d,Number(value));
-      else if(state==="not_matched") records.set(d,0);
-    }
-    const [[last,rank]=["",0],[prev,before]=["",0]]=[...records].reverse();
-    const reason=before && !rank ? prev+" "+before+"위 → 이번 조회에서 상위 5개에 보이지 않아요."
-      : before && rank>before ? prev+" "+before+"위 → "+rank+"위로 내려갔어요."
-      : !rank ? "상위 5개 결과에서 지점이 확인되지 않아 노출을 시험해 볼 키워드예요."
-      : rank===1 ? "현재 1위인 키워드로 노출을 이어가세요." : "현재 "+rank+"위로, 노출을 더 높여 볼 키워드예요.";
-    const base=before && !rank ? 20 : before && rank>before ? 10+rank-before : rank||6;
-    const s=signals[term];
-    const growth=s?.change??0;
-    const gap=s?.webkr?.length===0;
-    const score=base+(growth>0?2:0)+(gap?1:0);
-    const context=[
-      growth>0?"주간 관심도 +"+growth+"%":"",
-      gap?"홈페이지 웹문서 상위 20개 미확인":"",
-      s?.tag?"카페·지식iN 제목에서 ‘"+s.tag+"’ 관련 표현 "+s.mentions+"건":""
-    ].filter(Boolean).join(" · ");
-    const dropped=!!before && (!rank||rank>before);
-    return {slug,name:b.name,term,last,reason,score,context,topic:s?.topic,dropped};
+const home=path.join(os.homedir(),"strong-rank");
+const dir=path.join(home,"activity");
+const date=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+const respond=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
+const key=(d:Done)=>[d.day,d.slug,d.channel].join("_")+".json";
+const known=(d:Done)=>Object.hasOwn(targets,d.slug)&&steps.includes(d.channel)
+  && targets[d.slug as keyof typeof targets].terms.includes(d.term)
+  && Number.isInteger(d.topic)&&d.topic>=0&&d.topic<topicCount;
+async function readLog(today:string){
+  await fs.mkdir(dir,{recursive:true,mode:0o700});
+  const files=(await fs.readdir(dir)).filter(n=>/^\d{4}-\d{2}-\d{2}_\w+\.json$/.test(n)&&n.slice(0,10)>=dayAt(today,-31)&&n.slice(0,10)<=today);
+  const values=await Promise.all(files.map(async f=>{
+    try{return JSON.parse(await fs.readFile(path.join(dir,f),"utf8")) as Done}
+    catch(e){if((e as NodeJS.ErrnoException).code!=="ENOENT")throw e}
   }));
-  const latest=options.map(x=>x.last||"").sort().at(-1)||"";
-  const eligible=options.filter(x=>x.last===latest && latest>=date(day-1));
-  const declines=eligible.filter(x=>x.dropped);
-  const focus=declines.length?declines:eligible;
-  const best=Math.max(...focus.map(x=>x.score));
-  const pool=focus.filter(x=>x.score===best);
-  const pick=pool[day%pool.length];
-  const topics=["처음 가는 날 무엇을 준비하면 좋을까요?","첫 수업은 어떻게 진행될까요?","운동이 처음이라면 체험 전에 확인할 세 가지","처음 방문하는 분을 위한 시설과 운동 공간 소개"];
-  return Response.json(pick?{...pick,declines:declines.length,title:pick.term+", "+(pick.topic||topics[day%topics.length])}:null,{headers:{"Cache-Control":"private, no-store"}});
+  return values.filter((d):d is Done=>!!d && known(d));
+}
+type Snapshot=Record<string,Result[]>;
+async function competitors(today:string){
+  async function read(day:string):Promise<Snapshot>{
+    try{return JSON.parse(await fs.readFile(path.join(home,"peers",day+".json"),"utf8"))}
+    catch{return {}}
+  }
+  const [now,prev,week,lastWeek]=await Promise.all([0,-1,-7,-8].map(n=>read(dayAt(today,n))));
+  const pairs=Object.values(targets).flatMap(b=>b.terms).map(t=>{
+    const current=now[t]??prev[t],then=now[t]?week[t]:lastWeek[t];
+    const rows=current?.map(r=>({name:r.name,rank:r.rank,before:then?.find(v=>v.key===r.key)?.rank}));
+    return [t,{rows,day:current?dayAt(today,now[t]?0:-1):null,compared:!!then,
+      gone:current&&then?.filter(r=>!current.some(v=>v.key===r.key)).map(v=>v.name)}] as const;
+  });
+  return Object.fromEntries(pairs);
+}
+async function report(){
+  const {branches,today,unavailable}=await getStats();
+  const [log,articles,peers]=await Promise.all([
+    readLog(today).catch(()=>null),
+    db.query<(RowDataPacket & Article)[]>(`SELECT branch_name,title,DATE_FORMAT(DATE_ADD(created_at, INTERVAL 9 HOUR),'%Y-%m-%d') AS day
+      FROM homepage_posts WHERE created_at>=UTC_TIMESTAMP()-INTERVAL 32 DAY`).then(([rows])=>rows).catch(()=>null),
+    competitors(today)
+  ]);
+  const done=log??[];
+  const items=branches.map(b=>suggest(b,today,done,articles??[]));
+  const weekday=(new Date(today).getUTCDay()+6)%7;
+  const order=items.slice().sort((a,b)=>b.priority-a.priority);
+  const active=items.find(b=>{const n=done.filter(d=>d.day===today&&d.slug===b.slug).length;return n>0&&n<steps.length});
+  const picked=active??items[weekday]??order[0];
+  return {today,weekday,pick:picked.slug,branches:items,done:done.filter(d=>d.day===today),unavailable,logError:!log,postError:!articles,peers};
+}
+export type Report=Awaited<ReturnType<typeof report>>;
+export async function GET(){
+  try{return respond(await report())}catch{return respond({error:"오늘 자료를 열 수 없어요."},503)}
+}
+
+export async function POST(request:Request){
+  if(request.headers.get("content-type")?.split(";")[0]!=="application/json"||request.headers.get("sec-fetch-site")==="cross-site")return respond({},403);
+  try{
+    const body=await request.json();
+    if(!body||typeof body.done!=="boolean"||!known(body)||body.day!==date())return respond({},400);
+    const {day,slug,term,topic,channel}=body as Done;
+    const title=copyFor(slug,targets[slug as keyof typeof targets].name,term,topic,channel).title;
+    const task={day,slug,term,topic,channel,title};
+    await fs.mkdir(dir,{recursive:true,mode:0o700});
+    const file=path.join(dir,key(task));
+    const lock=path.join(dir,day+"_"+slug+".lock");
+    try{await fs.mkdir(lock)}catch{return respond({},409)}
+    try{
+      const entries=(await readLog(day)).filter(d=>d.day===day&&d.slug===slug);
+      if(entries.some(d=>d.term!==term||d.topic!==topic))return respond({},409);
+      if(body.done){
+        const temp=file+"."+randomUUID();
+        await fs.writeFile(temp,JSON.stringify(task),{mode:0o600});
+        await fs.rename(temp,file);
+      }else await fs.rm(file,{force:true});
+      return respond({ok:true});
+    }finally{await fs.rmdir(lock)}
+  }catch{return respond({},503)}
 }
