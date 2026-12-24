@@ -8,7 +8,7 @@ export default function StrongMark(){
 <path transform="translate(272)" d="M0 0H25L44 47L41 0H65V89H40L21 43L24 89H0Z"/>
 <path transform="translate(342)" d="M0 13L13 0H54L65 11V30H40V19H25V70H40V55H32V38H65V76L52 89H11L0 78Z"/>
 </g>
-<g transform="translate(18 95) skewX(-11)" fill="#ff3646">
+<g transform="translate(18 95) skewX(-11)" fill="var(--sb-red)">
 <path d="M0 0H54L64 10V35L55 43L65 51V77L53 88H0ZM25 17V35H40V17ZM25 52V71H40V52Z"/>
 <path transform="translate(70)" d="M0 13L13 0H54L65 11V75L52 88H11L0 77ZM25 19V69H40V19Z"/>
 <path transform="translate(138)" d="M0 0H27L36 27L44 0H70L51 42L71 88H43L34 59L25 88H-1L19 44Z"/>

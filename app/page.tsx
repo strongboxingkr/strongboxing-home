@@ -280,7 +280,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
             <div className="grid items-center gap-5 pb-7 pt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:py-32">
               <div className="sb-copy flex min-w-0 flex-col justify-center">
-                <p className="mb-3 text-sm font-bold text-[#FF868F]">서울·경기 5개 지점 · 초보자 환영</p>
+                <p className="mb-3 text-sm font-bold text-white">서울·경기 5개 지점 · 초보자 환영</p>
                 <StrongMark />
                 <h1 className="break-keep text-[clamp(22px,6.6vw,38px)] lg:text-[clamp(32px,3.5vw,50px)] font-black leading-[1.2] tracking-[-.05em]">
                   처음부터 잘할 필요 없어요.<br />
@@ -316,7 +316,7 @@ export default async function HomePage() {
                       <dt className="text-xs font-semibold text-zinc-300 sm:text-sm">네이버 방문자 리뷰</dt>
                       <dd className="mt-1">
                         <a href="#naver-reviews" className="inline-flex items-center gap-2 whitespace-nowrap text-[clamp(1.65rem,4vw,2.5rem)] font-black leading-none tracking-tight text-white hover:underline hover:underline-offset-4">
-                          735건 <span className="text-sm text-[#FF868F]" aria-hidden="true">↗</span><span className="sr-only"> 후기 보기</span>
+                          735건 <span className="text-sm text-white" aria-hidden="true">↗</span><span className="sr-only"> 후기 보기</span>
                         </a>
                       </dd>
                     </div>
@@ -583,10 +583,10 @@ export default async function HomePage() {
                 <figcaption className="px-4 py-2 text-xs text-zinc-400">출처 SBS 〈랭킹송: 건강한가요〉</figcaption>
               </figure>
               <div className="flex flex-col justify-center px-5 py-5 md:px-8">
-                <p className="text-xs font-bold text-[#FF868F]">2026.08.25 방송 · 12회</p>
+                <p className="text-xs font-bold text-white">2026.08.25 방송 · 12회</p>
                 <h3 id="sbs-heading" className="mt-2 text-xl font-black text-white">SBS에 출연한 한솔 대표</h3>
                 <p className="mt-2 break-keep text-sm leading-6 text-zinc-300">SBS 〈랭킹송: 건강한가요〉에서 한솔 대표와 스트롱복싱 체육관의 운동 모습이 소개됐어요.</p>
-                <a href="https://m.programs.sbs.co.kr/enter/rankingsongs/vod/89772/22000634829" className="mt-4 w-fit text-sm font-bold text-white underline decoration-[#FF868F] underline-offset-4">SBS 공식 다시보기 ↗</a>
+                <a href="https://m.programs.sbs.co.kr/enter/rankingsongs/vod/89772/22000634829" className="mt-4 w-fit text-sm font-bold text-white underline decoration-sb-red underline-offset-4">SBS 공식 다시보기 ↗</a>
               </div>
             </section>
 
