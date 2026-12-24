@@ -1,3 +1,4 @@
+import styles from "./branch.module.css";
 import WinterPromotion from "@/app/components/WinterPromotion";
 import type { getBranchNaverBlog } from "@/lib/naver-branch-blog";
 /* eslint-disable @next/next/no-img-element -- Keep original branch and CMS media URLs. */
@@ -37,7 +38,7 @@ type Props = {
 const button = "inline-flex min-h-11 items-center justify-center rounded-lg px-2.5 py-2 text-center text-sm font-bold break-keep transition-colors active:brightness-90";
 const primary = button + " bg-[#D01E2E] text-white hover:bg-[#B71C2B]";
 const secondary = button + " border border-white/20 bg-[#222224] text-white hover:bg-[#303034]";
-const card = "rounded-lg border border-white/10 bg-[#161618] p-4 sm:p-6";
+const card = styles.panel;
 const body = "break-keep text-sm leading-6 text-zinc-300";
 const coachDescriptions: Record<string, string> = {
   nan_yong_: "오랜 복싱 지도 경력과 생활체육 지도자 자격을 갖췄습니다. 학생과 성인 입문자에게 각자의 진도에 맞춰 기본기를 지도합니다.",
@@ -77,7 +78,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
     : photos[0];
 
   return (
-    <main className="min-h-screen bg-[#101012] pb-24 text-white md:pb-8">
+    <main className={styles.page + " min-h-screen pb-24 text-white md:pb-8"}>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#101012]">
         <nav aria-label="지점 메뉴" className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-1 px-3 sm:px-4 md:min-h-[60px] md:px-6">
           <Link href="/" className="inline-flex shrink-0 items-center gap-1 text-sm sm:gap-2 sm:text-base font-black tracking-tight">
@@ -99,7 +100,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
       </header>
 
       <div className="mx-auto max-w-6xl space-y-4 px-4 pt-5 md:space-y-6 md:px-6 md:pt-4">
-        <section className="grid items-center gap-4 pb-2 md:grid-cols-[1.1fr_0.9fr] md:pb-7 md:pt-5">
+        <section className={styles.hero + " grid items-center md:grid-cols-[1.1fr_0.9fr]"}>
           <div className="md:row-start-1 md:col-start-1">
 
             <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight"><span className="mb-2 block text-sm font-bold text-[#FF868F]">{branch.area} 복싱장 · {branch.region}</span>스트롱복싱 {branch.name}</h1>

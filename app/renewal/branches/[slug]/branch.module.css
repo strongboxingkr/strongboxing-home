@@ -1,0 +1,129 @@
+.page {
+  --accent: #ed3446;
+  --space: clamp(1.5rem, 4vw, 3.5rem);
+  background: #101012;
+}
+.page > header { background: rgb(16 16 18 / 96%); }
+.page > div:first-of-type {
+  padding-top: clamp(1.1rem, 3.5vw, 3rem);
+}
+.page .hero {
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  padding-block: 0 1.25rem;
+  margin-bottom: 0;
+}
+.hero > div { min-width: 0; }
+.hero > img { border-radius: 12px; }
+.hero h1 {
+  margin-top: 0;
+  letter-spacing: -.055em;
+  font-size: clamp(1.65rem, 7.8vw, 2.4rem);
+  line-height: 1.22;
+}
+.hero h1 span {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-bottom: .65rem;
+  letter-spacing: -.01em;
+  color: #ff939b;
+}
+.hero h1 span::before {
+  content: "";
+  width: 1.65rem;
+  height: 3px;
+  background: var(--accent);
+  transform: skewX(-22deg);
+}
+.hero h1 + p { margin-top: .85rem; line-height: 1.75; color: #d4d4d8; }
+.hero dl {
+  background: transparent;
+  border-inline: none;
+  border-radius: 0;
+  padding: 1.1rem 0;
+  margin-top: 1.25rem;
+  gap: .8rem clamp(.8rem, 4vw, 2rem);
+  line-height: 1.55;
+}
+.hero dt { color: #b4b4be; }
+.hero [data-branch-actions] { margin-top: 1.25rem; gap: .625rem; }
+.hero [data-branch-actions] a { min-height: 3.35rem; border-radius: .6rem; }
+.hero [data-branch-actions] + p { margin-top: .85rem; line-height: 1.6; }
+.page .panel {
+  margin: 0;
+  padding-block: var(--space);
+  border-top: 1px solid #323236;
+}
+.panel h2 {
+  margin-bottom: clamp(1.2rem, 2.6vw, 2rem);
+  font-size: clamp(1.28rem, 2.5vw, 1.8rem);
+  letter-spacing: -.04em;
+  line-height: 1.35;
+}
+.panel h2::before {
+  content: "";
+  display: inline-block;
+  width: .19em;
+  height: .86em;
+  background: var(--accent);
+  transform: skewX(-12deg);
+  margin-right: .5em;
+  vertical-align: -.02em;
+}
+.panel :is(p,blockquote) { line-height: 1.75; }
+.panel h2 + div.grid { gap: var(--space); }
+.panel :is(img,video) { border-radius: .65rem; }
+.panel > :is(ul,ol).grid { gap: .8rem; margin-block: 1.25rem; }
+.panel > :is(ul,ol).grid > li {
+  padding: clamp(.95rem, 2vw, 1.4rem);
+  border-radius: .75rem;
+  background: #1c1c20;
+}
+.panel ol > li span { margin-bottom: .5rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.panel h3 { margin-top: 2rem; font-size: 1.12rem; }
+.panel details { padding: 0; }
+.panel summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  list-style: none;
+  word-break: keep-all;
+}
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary::after {
+  content: "";
+  flex: none;
+  width: .65rem;
+  height: .65rem;
+  margin: 0 .35rem .25rem 0;
+  border: solid #ee6572;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.panel details[open] summary::after { transform: rotate(225deg); margin-top: .45rem; }
+.panel details > p { margin: 0 0 1.3rem; max-width: 65ch; }
+.page .panel + div[id="contact"] { border-radius: .9rem; margin-top: 0; }
+@media (min-width: 768px) {
+  .hero h1 { font-size: clamp(2rem, 4vw, 3.05rem); }
+  .hero > img { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
+  .page .hero { padding-bottom: var(--space); }
+}
+@media (hover:hover) {
+  .panel summary:hover, .panel a:not([class*="bg-"]):hover { color: #ff939b; }
+  .page [data-branch-actions] a:hover { filter: brightness(1.14); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .page [data-branch-actions] a, .panel summary, .panel summary::after { transition: transform .18s ease, color .18s ease, filter .18s ease; }
+  .page [data-branch-actions] a:active { transform: scale(.975); }
+  .panel details[open] > p { animation: answer .2s ease-out; }
+}
+@keyframes answer { from { opacity: .4; transform: translateY(-3px); } }
+@media (max-width: 767px) {
+  .hero dl { margin-top: 1rem; padding-block: .85rem; row-gap: .55rem; line-height: 1.45; }
+  .hero h1 + p { margin-top: .6rem; line-height: 1.6; }
+  .hero [data-branch-actions] { margin-top: .9rem; }
+  .page .hero { gap: 1rem; }
+  .page .panel { padding-block: 2rem; }
+}
