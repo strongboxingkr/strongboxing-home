@@ -1,4 +1,5 @@
 "use client";
+import { blogFooter, withBlogFooter } from "./naverFooter";
 import {useEffect,useState,useRef} from "react";
 import {ArrowUpRight,Check,Copy,PenLine,ChevronRight,RefreshCw} from "lucide-react";
 import {steps,channels,copyFor,type Channel} from "./today/plan";
@@ -50,6 +51,7 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  const id=pinned?.topic??topic??choice.topic;
  const info=copyFor(b.slug,b.name,choice.term,id,channel??"home");
  const draftKey=[today,b.slug,choice.term,id].join("|")+"|";
+ const footer=channel==="naver_blog"?blogFooter(b.slug,choice.term,draft):"";
  const active=channel?checked.some(x=>x.channel===channel):false;
  const quiet=branches.filter(x=>x.quiet&&!done.some(d=>d.slug===x.slug));
  const declines=branches.flatMap(x=>x.choices.filter(t=>t.drop||t.dailyDrop)).length;
@@ -113,7 +115,8 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  </>:<>
  {key==="instagram"&&<p>영상 아이디어 · {info.shot}</p>}
  <textarea aria-label="홍보 문구" rows={7} value={draft} onChange={e=>{edits.current.set(draftKey+key,e.target.value);setDraft(e.target.value);tell("");setManual("")}}/>
- <button type="button" className={s.main} disabled={!draft.trim()} onClick={()=>copy(draft,"문구")}><Copy size={16}/> 문구 복사</button>
+ {footer && <details className="mb-2 text-sm"><summary>지점 안내 미리보기 · 복사할 때 자동 추가</summary><div className="whitespace-pre-wrap break-all py-2">{footer}</div></details>}
+ <button type="button" className={s.main} disabled={!draft.trim()} onClick={()=>copy(key==="naver_blog"?withBlogFooter(draft,b.slug,choice.term):draft,"문구")}><Copy size={16}/> {footer?"문구 + 지점 안내 복사":"문구 복사"}</button>
  </>}
  <div className={s.tools}>
  <select aria-label="홍보 채널" value={source} onChange={e=>{setSource(e.target.value);tell("");setManual("")}}>
@@ -123,7 +126,7 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  </div>
  {manual&&<textarea aria-label="직접 복사" readOnly value={manual} onFocus={e=>e.target.select()}/>}
  <b role="status">{message}</b>
- <p>{source==="instagram"?"링크를 프로필에 넣고 문구를 확인하세요.":"링크를 게시글 끝이나 예약 안내에 붙여 주세요."} 이 링크로 들어온 홈페이지 예약을 구분해요. 자동 게시되지 않아요.</p>
+ <p>{footer?"네이버 블로그용 홈페이지 링크가 포함돼요. 네이버 예약은 홈페이지 실적에 잡히지 않아요.":source==="instagram"?"링크를 프로필에 넣고 문구를 확인하세요.":"링크를 게시글 끝이나 예약 안내에 붙여 주세요. 이 링크로 들어온 홈페이지 예약을 구분해요."} 자동 게시되지 않아요.</p>
  <button type="button" disabled={saving||data.logError} className={s.finish} onClick={complete}><Check size={17}/>{saving?"저장 중":active?"완료 취소":"게시했어요 · 완료"}</button>
  </div>}
  </div>

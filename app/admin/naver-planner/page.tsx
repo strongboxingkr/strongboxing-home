@@ -1,4 +1,5 @@
 "use client";
+import { plannerInfo, withBlogFooter } from "../naverFooter";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -79,8 +80,13 @@ function bodyText(d: DraftRecord) {
     .trim();
 }
 
+function contactText(d: DraftRecord) {
+  return withBlogFooter([d.result.cta, plannerInfo(d.infoBlock, d.branch_slug)].join("\n\n"), d.branch_slug, d.keyword);
+}
+
 function fullText(d: DraftRecord) {
-  return [bodyText(d), d.result.cta, d.infoBlock, d.result.hashtags.map((h) => `#${h}`).join(" ")].join("\n\n");
+  const text = [bodyText(d), d.result.cta, plannerInfo(d.infoBlock,d.branch_slug), d.result.hashtags.map((h) => `#${h}`).join(" ")].join("\n\n");
+  return withBlogFooter(text, d.branch_slug, d.keyword);
 }
 
 export default function NaverPlannerPage() {
@@ -705,12 +711,10 @@ export default function NaverPlannerPage() {
 
           <div className="mb-2 flex items-center justify-between">
             <h3 className="font-black">상담·예약 안내</h3>
-            <CopyBtn text={`${draft.result.cta}\n\n${draft.infoBlock}`} />
+            <CopyBtn text={contactText(draft)} />
           </div>
-          <div className="mb-5 whitespace-pre-wrap rounded-2xl bg-zinc-50 p-4 text-sm">
-            {draft.result.cta}
-            {"\n\n"}
-            {draft.infoBlock}
+          <div className="mb-5 whitespace-pre-wrap break-all rounded-2xl bg-zinc-50 p-4 text-sm">
+            {contactText(draft)}
           </div>
 
           <div className="mb-2 flex items-center justify-between">

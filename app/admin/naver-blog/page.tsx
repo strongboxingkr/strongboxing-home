@@ -1,4 +1,5 @@
 "use client";
+import { blogFooter, withBlogFooter } from "../naverFooter";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -314,9 +315,12 @@ export default function NaverBlogPage() {
     setSeoKeywords(BRANCH_SEO_KEYWORDS["철산점"].join(", "));
   }
 
-  function copy(text: string) {
-    navigator.clipboard.writeText(text);
-    alert("복사 완료!");
+  const footer = blogFooter(branchName, keyword, content);
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("복사 완료!");
+    } catch { window.prompt("길게 눌러 복사하세요", text); }
   }
 
   return (
@@ -494,10 +498,10 @@ export default function NaverBlogPage() {
               <div className="mb-3 flex justify-between">
                 <label className="font-bold">본문</label>
                 <button
-                  onClick={() => copy(content)}
-                  className="rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm font-black text-white"
+                  onClick={() => copy(withBlogFooter(content, branchName, keyword))}
+                  className="rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm font-black text-zinc-900"
                 >
-                  본문 복사
+                  {footer ? "본문 + 지점 안내 복사" : "본문 복사"}
                 </button>
               </div>
 
@@ -508,6 +512,7 @@ export default function NaverBlogPage() {
                 placeholder="여기에 네이버 블로그 글을 직접 작성하거나 AI 생성 결과를 수정해."
                 className="h-[560px] w-full rounded-2xl border border-zinc-200 bg-white p-5 leading-8"
               />
+              {footer && <details className="mb-2 text-sm"><summary>지점 안내 미리보기 · 복사할 때 자동 추가</summary><div className="whitespace-pre-wrap break-all py-2">{footer}</div></details>}
             </div>
 
             <div className="rounded-[30px] border border-zinc-200 bg-white p-6">
@@ -619,10 +624,10 @@ export default function NaverBlogPage() {
                   </button>
 
                   <button
-                    onClick={() => copy(post.content)}
-                    className="rounded-full border border-zinc-200 px-5 py-3 text-sm font-black text-white"
+                    onClick={() => copy(withBlogFooter(post.content, post.branch_name, post.keyword || ""))}
+                    className="rounded-full border border-zinc-200 px-5 py-3 text-sm font-black text-zinc-900"
                   >
-                    본문 복사
+                    {blogFooter(post.branch_name, post.keyword || "", post.content) ? "본문 + 지점 안내 복사" : "본문 복사"}
                   </button>
 
                   <button
