@@ -14,7 +14,7 @@ type Branch = Parameters<typeof BranchPreview>[0]["branch"] & { image: string; s
 const branches: Record<string, Branch> = {
   gaebong: {
     directions: "개봉역에서 걸어오실 수 있어요. 유원빌딩 지하 1층으로 오세요. 구로구 개봉동에 있으며 고척동·오류동·천왕동에서도 찾아오기 편합니다.",
-    streetAddr: "개봉동 166-5 유원빌딩 지하 1층",
+    streetAddr: "경인로 318-7 유원빌딩 지하 1층",
     addressLocality: "구로구",
     addressRegion: "서울특별시",
     openingHoursSpec: [
@@ -26,7 +26,7 @@ const branches: Record<string, Branch> = {
     phone: "02-2060-1279", hours: ["평일 13:00–23:00", "주말 운영 여부는 지점 문의"],
     instagram: "https://www.instagram.com/strongboxing_gaebong",
     booking: "https://m.booking.naver.com/booking/13/bizes/1440071?theme=place&entry=pll&lang=ko&area=pll",
-    naverMap: "https://naver.me/5aFquqcz", kakaoChat: "https://pf.kakao.com/_uyxbnX/chat",
+    naverMap: "https://m.place.naver.com/place/1292507323/home", kakaoChat: "https://pf.kakao.com/_uyxbnX/chat",
     address: "(08274) 서울시 구로구 개봉동 166-5번지 (유원빌딩) 지하 1층",
     landmark: "유원빌딩 지하 1층",
     kakaoMap: "https://kko.to/RmPQ1W8t8g",
@@ -38,7 +38,7 @@ const branches: Record<string, Branch> = {
   },
   sinjeong: {
     directions: "신정네거리역 인근 양천구 신정동에 있어요. 신월동·까치산·화곡동에서 오시는 분은 길찾기에서 방문 경로를 확인할 수 있어요.",
-    streetAddr: "신정동 1021-7 태화상가 2층",
+    streetAddr: "중앙로32길 67 태화상가 2층",
     addressLocality: "양천구",
     addressRegion: "서울특별시",
     openingHoursSpec: [
@@ -52,7 +52,7 @@ const branches: Record<string, Branch> = {
     phone: "02-2647-3373", hours: ["평일 10:00–24:00 (14:00–15:00 휴게)", "토 10:00–16:00"],
     instagram: "https://www.instagram.com/strongboxing.sinjeong",
     booking: "https://booking.naver.com/booking/13/bizes/1367177",
-    naverMap: "https://naver.me/5nhXvzXH", kakaoChat: "https://pf.kakao.com/_rxoQxiX/chat",
+    naverMap: "https://m.place.naver.com/place/1914834007/home", kakaoChat: "https://pf.kakao.com/_rxoQxiX/chat",
     address: "(08087) 서울시 양천구 신정동 1021-7 (태화상가) 2층",
     landmark: "태화상가 2층",
     kakaoMap: "https://kko.to/NlN6yV0aK3",
@@ -64,7 +64,7 @@ const branches: Record<string, Branch> = {
   },
   mokdong: {
     directions: "양천구 목동(목5동)에 있어요. 이대목동병원 버스정류장 맞은편, 한가람고등학교 뒤편의 우방빌딩 4층으로 오시면 됩니다.",
-    streetAddr: "목동 909-6 우방빌딩 4층",
+    streetAddr: "목동동로 431 우방빌딩 4층",
     addressLocality: "양천구",
     addressRegion: "서울특별시",
     openingHoursSpec: [
@@ -79,7 +79,7 @@ const branches: Record<string, Branch> = {
     phone: "02-2643-5971", hours: ["평일 14:00–24:00", "토 11:00–16:00", "일 휴무"],
     instagram: "https://www.instagram.com/strongboxing_mokdong",
     booking: "https://booking.naver.com/booking/13/bizes/1510638",
-    naverMap: "https://naver.me/GII8f9Qv", kakaoChat: "https://pf.kakao.com/_xfGZnX/chat",
+    naverMap: "https://m.place.naver.com/place/2036376446/home", kakaoChat: "https://pf.kakao.com/_xfGZnX/chat",
     address: "(07984) 서울시 양천구 목동 909-6 (우방빌딩) 4층",
     landmark: "우방빌딩 4층",
     kakaoMap: "https://place.map.kakao.com/1917925446",
@@ -91,7 +91,7 @@ const branches: Record<string, Branch> = {
   },
   cheolsan: {
     directions: "메가커피 광명위브점 건물 3층에 있어요. 광명북중학교·광명북고등학교와 두산위브아파트 인근입니다. 광명자이더샵포레나아파트, 광명롯데낙천대아파트, 광복현대아파트, 우성아파트에서 오시는 분은 아래 길찾기에서 방문 경로를 확인해 주세요.",
-    streetAddr: "철산동 56-14 3층",
+    streetAddr: "광복로 60 3층",
     addressLocality: "광명시",
     addressRegion: "경기도",
     openingHoursSpec: [
@@ -105,7 +105,7 @@ const branches: Record<string, Branch> = {
     phone: "02-2066-0406", hours: ["평일 14:00–23:00", "토·일 14:00–18:00", "공휴일 휴무"],
     instagram: "https://www.instagram.com/strongboxing_cheolsan",
     booking: "https://booking.naver.com/booking/12/bizes/1673598",
-    naverMap: "https://naver.me/F8lwn3Te", kakaoChat: "https://pf.kakao.com/_MAKnX/chat",
+    naverMap: "https://m.place.naver.com/place/2037244259/home", kakaoChat: "https://pf.kakao.com/_MAKnX/chat",
     address: "(14209) 경기도 광명시 철산동 56-14 3층",
     landmark: "메가커피 광명위브점 건물 3층",
     kakaoMap: "https://place.map.kakao.com/1182676078",
@@ -129,7 +129,7 @@ const branches: Record<string, Branch> = {
     phone: "02-831-9312", hours: ["월-금 13:00~23:00"],
     instagram: "https://www.instagram.com/stron_gboxinggym",
     booking: "https://m.booking.naver.com/booking/13/bizes/1440022?theme=place&entry=pll&lang=ko&area=pll",
-    naverMap: "https://naver.me/G4yQwkR0", kakaoChat: null,
+    naverMap: "https://m.place.naver.com/place/30991923/home", kakaoChat: null,
     address: "(07380) 서울시 영등포구 도림로 313 (건영상가) 2층",
     landmark: "건영상가 2층",
     region: "영등포구 도림동",
@@ -257,13 +257,11 @@ function getLocalClips(slug: string, branchName: string): PreviewReel[] {
 function branchStructuredData(slug: string, branch: Branch, faq: { question: string; answer: string }[]) {
   const origin = "https://strongboxing.kr";
   const url = origin + "/" + slug;
-  const coordinates = { gaebong: [37.4950, 126.8580], sinjeong: [37.5185, 126.8560], mokdong: [37.5290, 126.8720], cheolsan: [37.4895495, 126.8652713], yeongdeungpo: [37.5075, 126.8990] };
-  const [latitude, longitude] = coordinates[slug as keyof typeof coordinates];
   return JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["ExerciseGym", "SportsActivityLocation"],
+        "@type": ["LocalBusiness", "ExerciseGym"],
         "@id": url + "#localbusiness",
         name: branch.fullName,
         sameAs: [branch.instagram],
@@ -272,7 +270,7 @@ function branchStructuredData(slug: string, branch: Branch, faq: { question: str
         description: branchLanding[slug as keyof typeof branchLanding].description,
         image: origin + branch.searchImage,
         telephone: branch.phone.replace(/^0/, "+82-"),
-        geo: { "@type": "GeoCoordinates", latitude, longitude },
+        geo: slug === "cheolsan" ? { "@type": "GeoCoordinates", latitude: 37.4895495, longitude: 126.8652713 } : undefined,
         parentOrganization: { "@type": "Organization", name: "스트롱복싱", url: origin + "/" },
         priceRange: "원데이 30,000원",
         makesOffer: { "@type": "Offer", price: 30000, priceCurrency: "KRW", itemOffered: { "@type": "Service", name: "원데이 복싱 체험" } },
