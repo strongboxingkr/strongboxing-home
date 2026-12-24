@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "./mobile-editor.css";
 import Today from "./Today";
 import MarkdownContent from "@/app/blog/[slug]/MarkdownContent";
 import RichTextEditor, { RichTextEditorHandle } from "@/app/components/RichTextEditor";
@@ -406,6 +407,16 @@ export default function AdminPage() {
     alert(`갤러리가 본문에 추가됐어!`);
   }
 
+  function jumpTo(id:string){
+    if(id==="blog-publish") setShowMobilePreview(true);
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    requestAnimationFrame(()=>{
+      const target=document.getElementById(id);
+      target?.scrollIntoView({block:"start"});
+      if(id==="blog-editor")target?.querySelector<HTMLElement>('[contenteditable="true"]')?.focus({preventScroll:true});
+    });
+  }
+
   async function handleSave() {
     if (!title || !slug || !content) {
       alert("제목, slug, 본문은 꼭 입력해야 해.");
@@ -525,8 +536,12 @@ export default function AdminPage() {
 
   return (
     <>
-    <main className="min-h-screen bg-[#F5F7FA] text-zinc-900 px-3 py-8 sm:px-6 sm:py-16">
+    <main className="admin-compose min-h-screen bg-[#F5F7FA] text-zinc-900 px-3 py-8 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-4xl">
+        <nav className="compose-shortcuts sm:hidden" aria-label="글 작성 바로가기">
+          {[[ "blog-title","제목"],["blog-editor","본문"],["blog-photo","사진"],["blog-publish","미리보기"],["blog-save","저장 이동"]].map(([id,label])=>
+            <button type="button" key={id} onClick={()=>jumpTo(id)}>{label}</button>)}
+        </nav>
         <Today apply={p=>{
           if(editingId || content || description || thumbnail || pendingImages.length || aiImages.length){
             alert("작성 중인 글을 먼저 저장하고 새 글에서 다시 눌러 주세요.");
@@ -538,7 +553,8 @@ export default function AdminPage() {
           setTitle(p.title);
           slugManuallyEdited.current=false;
           setSlug(makeSlug(p.title));
-          document.getElementById("promo-keyword")?.focus();
+          if(window.matchMedia("(max-width:639px)").matches) jumpTo("blog-title");
+          else document.getElementById("promo-keyword")?.focus();
         }}/>
         <a href="/" className="mb-8 inline-block text-zinc-500">
           ← 메인으로
@@ -667,8 +683,8 @@ export default function AdminPage() {
           </div>
 
           <div>
-            <label className="mb-2 block font-bold">제목</label>
-            <input
+            <label htmlFor="blog-title" className="mb-2 block font-bold">제목</label>
+            <textarea id="blog-title" rows={2}
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -1255,7 +1271,7 @@ export default function AdminPage() {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
-              onClick={handleSave}
+              id="blog-save" onClick={handleSave}
               disabled={saving}
               className="flex-1 rounded-full bg-[#FC5230] px-8 py-5 text-lg font-black disabled:opacity-50"
             >

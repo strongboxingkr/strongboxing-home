@@ -1,0 +1,15 @@
+@media(max-width:639px){
+ .admin-compose{padding-bottom:calc(100px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+ .admin-compose :is(input,textarea,select){min-width:0;max-width:100%;font-size:16px}
+ .admin-compose :is(input,textarea,select,[contenteditable],[id^=blog-]){scroll-margin-block:54px 100px}
+ .admin-compose .flex>*{min-width:0}
+ .admin-compose #blog-editor [contenteditable]{padding-bottom:94px;caret-color:#fbbf24}
+ .admin-compose #blog-editor [contenteditable]:empty:before{content:"여기에 본문을 작성하세요";color:#aaa;pointer-events:none}
+ .admin-compose #blog-editor .sticky{flex-wrap:nowrap;overflow-x:auto;padding:8px;gap:6px}
+ .admin-compose #blog-editor .sticky>*{flex-shrink:0;white-space:nowrap;min-height:44px}
+ .admin-compose #blog-title{min-height:106px;line-height:1.5}
+ .admin-compose .compose-shortcuts{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:35;background:#14233e;padding:7px 5px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #14233e26}
+ .compose-shortcuts button{color:white;min-height:46px;font-size:clamp(12px,3.5vw,15px);font-weight:700;border-radius:10px}
+ .compose-shortcuts button:last-child{background:#fcd34d;color:#14233e}
+ .compose-shortcuts button:active{background:#385579;color:white}
+}
