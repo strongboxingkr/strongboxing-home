@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Today from "./Today";
 import MarkdownContent from "@/app/blog/[slug]/MarkdownContent";
 import RichTextEditor, { RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import { FIRST_BOXING_POPUP_SLUG } from "@/lib/first-boxing-popup";
@@ -526,6 +527,19 @@ export default function AdminPage() {
     <>
     <main className="min-h-screen bg-[#F5F7FA] text-zinc-900 px-3 py-8 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-4xl">
+        <Today apply={p=>{
+          if(editingId || content || description || thumbnail || pendingImages.length || aiImages.length){
+            alert("작성 중인 글을 먼저 저장하고 새 글에서 다시 눌러 주세요.");
+            return;
+          }
+          if((keyword || title || slug) && !confirm("기존 키워드와 제목, 지점, 주소를 추천 내용으로 바꿀까요?")) return;
+          setBranchName(p.name);
+          setKeyword(p.term);
+          setTitle(p.title);
+          slugManuallyEdited.current=false;
+          setSlug(makeSlug(p.title));
+          document.getElementById("promo-keyword")?.focus();
+        }}/>
         <a href="/" className="mb-8 inline-block text-zinc-500">
           ← 메인으로
         </a>
@@ -574,7 +588,7 @@ export default function AdminPage() {
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
-                value={keyword}
+                id="promo-keyword" value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 className="flex-1 rounded-2xl border border-zinc-200 bg-white p-4 outline-none focus:border-[#FC5230]"
                 placeholder="예: 철산 복싱 다이어트"
