@@ -1,0 +1,35 @@
+.root{max-width:1080px;margin:auto;padding:32px clamp(16px,4vw,48px) 72px;font-size:14px;color:#172238;word-break:keep-all}
+.root header{padding:40px 0 28px}
+.root h1{font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em}
+.root h2{font-size:20px;font-weight:800;letter-spacing:-.04em}
+.root a,.root summary{color:#2857a2;cursor:pointer;font-weight:650}
+.root summary{padding:7px 0;font-size:13px}
+.root p{color:#58667a;line-height:1.65;font-size:13px;margin-top:6px}
+.root p[role=alert]{padding:12px;background:#fff0da;color:#783f05;margin-bottom:12px}
+.row,.line{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.line{border-bottom:1px solid #edf0f5;padding:14px 0}
+.root button,.root select,.full{background:white;border:1px solid #d9dfeb;border-radius:9px;min-height:42px;padding:7px 13px;cursor:pointer;font-weight:650;color:#243659}
+.root button:hover,.root select:hover{border-color:#345cb1}
+.root button[aria-pressed=true]{background:#182a48;color:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stats div,.root section{border:1px solid #e2e7ee;background:white;border-radius:16px;padding:clamp(16px,3vw,28px)}
+.stats div:first-child{color:white;background:#192b49}
+.stats strong{display:block;font-size:clamp(24px,4vw,34px);margin-top:8px;letter-spacing:-.04em}
+.root section{margin:22px 0}
+.idea{margin:18px 0 0;background:#eef4ff;color:#204783;border-radius:10px;padding:16px;line-height:1.8}
+.idea strong{font-size:16px}
+.item{display:grid;grid-template-columns:1.4fr 1fr auto;gap:14px;padding:20px 0;border-bottom:1px solid #e7ebf0;align-items:start;font-variant-numeric:tabular-nums}
+.item b,.item strong{font-size:16px}
+.item small{color:#526482}
+.item button{background:#f5f8ff;color:#234f99}
+.item details[open]{max-height:210px;overflow:auto}
+.full{grid-column:1/-1;width:100%}
+@media(max-width:660px){
+.stats{grid-template-columns:repeat(2,1fr);gap:8px}
+.item{grid-template-columns:1fr auto;gap:6px}
+.item button{grid-column:1/-1}
+.root header{padding:24px 0}
+.root button,.root select{padding-inline:10px}
+.item details[open]{grid-column:1/-1}
+.item details[open] p{font-size:11px}
+}

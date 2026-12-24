@@ -543,6 +543,7 @@ export default function AdminPage() {
         </p>
 
         <nav aria-label="관리자 메뉴" className="mb-8 grid gap-4">
+          <a href="/admin/insights" className="rounded-xl bg-[#192b49] px-5 py-4 text-white"><strong>지점별 홍보 성과 →</strong><span className="mt-1 block text-sm text-slate-200">지역 검색 순위 · 추천 키워드 · 홍보 링크 · 예약과 등록</span></a>
           <div className="grid gap-2">
             <h2 className="text-sm font-bold text-zinc-700">글·영상</h2>
             <div className="flex flex-wrap gap-2"><a href="/admin/blog-auto" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">블로그 자동화</a>
@@ -560,7 +561,7 @@ export default function AdminPage() {
           </div>
           <div className="grid gap-2">
             <h2 className="text-sm font-bold text-zinc-700">마케팅·리뷰</h2>
-            <div className="flex flex-wrap gap-2"><a href="/admin/marketing" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">마케팅</a>
+            <div className="flex flex-wrap gap-2"><a href="/admin/marketing" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">마케팅 템플릿</a>
               <a href="/admin/ads" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">광고 자료</a>
               <a href="/admin/naver-reviews" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">네이버 리뷰</a>
               <a href="/admin/review-replies" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 hover:border-blue-500">리뷰 답변</a></div>

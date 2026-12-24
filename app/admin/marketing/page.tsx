@@ -87,6 +87,7 @@ export default function MarketingPage() {
         <a href="/admin" className="mb-8 inline-block text-zinc-400">
           ← 관리자 메인
         </a>
+        <a href="/admin/insights" className="ml-6 text-yellow-400">지점별 홍보 성과 →</a>
 
         <p className="mb-3 text-sm font-black tracking-[0.3em] text-[#FACC15]">
           MARKETING
