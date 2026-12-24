@@ -1,4 +1,5 @@
 import "./home-front.css";
+import StrongMark from "./components/StrongMark";
 import WinterPromotion from "./components/WinterPromotion";
 import MemberCount from "./components/MemberCount";
 import { db } from "@/lib/db";
@@ -278,15 +279,16 @@ export default async function HomePage() {
         <section className="sb-hero relative overflow-hidden" style={{ background: "#0E0E10", scrollMarginTop: "120px" }}>
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
             <div className="grid items-center gap-5 pb-7 pt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:py-32">
-              <div className="flex min-w-0 flex-col justify-center">
+              <div className="sb-copy flex min-w-0 flex-col justify-center">
                 <p className="mb-3 text-sm font-bold text-[#FF868F]">서울·경기 5개 지점 · 초보자 환영</p>
+                <StrongMark />
                 <h1 className="break-keep text-[clamp(22px,6.6vw,38px)] lg:text-[clamp(32px,3.5vw,50px)] font-black leading-[1.2] tracking-[-.05em]">
                   처음부터 잘할 필요 없어요.<br />
                   복싱은 우리가 알려드릴게요.
                 </h1>
 
                 <p className="mt-4 max-w-md break-keep text-[15px] leading-6 text-zinc-200 md:text-lg">편한 시간에 오세요. 코치와 함께 기본 자세와 스텝부터 차근차근 배워요.</p>
-                <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
+                <div className="sb-actions grid grid-cols-2 gap-2 sm:flex">
                   <a href="#branches" className="inline-flex min-h-12 items-center justify-center gap-1 rounded-lg bg-[#D01E2E] px-1 sm:px-6 py-3.5 text-[13px] sm:text-sm font-black text-white hover:bg-[#B71C2B]">
                     가까운 지점 보기 <span aria-hidden="true">→</span>
                   </a>
@@ -297,7 +299,18 @@ export default async function HomePage() {
                 <p className="mt-4 text-xs leading-5 text-[#B5B5BC]"><strong>원데이 체험 30,000원</strong> · <span className="whitespace-nowrap">당일 등록 시 전액 차감</span><br />회원권 가격은 지점에 문의해 주세요.</p>
 
 
-                <div className="mt-5 grid gap-4 border-t border-white/15 pt-5 xl:grid-cols-3 xl:gap-0">
+              </div>
+              <figure className="order-first -mx-5 overflow-hidden md:mx-0 md:rounded-lg lg:order-last">
+                <HomeHeroVideo />
+                <span className="sb-frame" aria-hidden="true" />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+
+
+        <div className="sb-numbers">
                   <dl className="grid grid-cols-2 divide-x divide-white/15 xl:col-span-2">
                     <div className="min-w-0 pr-3 sm:pr-6">
                       <dt className="text-xs font-semibold text-zinc-300 sm:text-sm">네이버 방문자 리뷰</dt>
@@ -312,25 +325,15 @@ export default async function HomePage() {
                       <dd className="mt-1 whitespace-nowrap text-[clamp(1.65rem,4vw,2.5rem)] font-black leading-none tracking-tight text-white"><MemberCount total={2374} /></dd>
                     </div>
                   </dl>
-                  <a href="#sbs-appearance" className="hidden border-l border-white/15 pl-5 text-sm font-semibold text-zinc-300 xl:block">한솔 대표<span className="mt-1 block text-2xl font-black text-white">SBS 출연 ↘</span></a>
-                </div>
-              </div>
-
-              <figure className="order-first -mx-5 overflow-hidden md:mx-0 md:rounded-lg lg:order-last">
-                <HomeHeroVideo />
-              </figure>
-            </div>
-          </div>
-        </section>
-
-
-
+                  <a href="#sbs-appearance" className="font-semibold">한솔 대표<span className="mt-1 block text-2xl font-black text-white">SBS 출연 ↘</span></a>
+        </div>
         <section id="branches" aria-labelledby="branch-title" className="mx-auto max-w-[1440px] scroll-mt-24 px-6 pb-10 pt-4 md:px-10">
           <h2 id="branch-title" className="reveal mb-5 text-3xl font-black tracking-tight md:text-4xl">가까운 지점 찾기</h2>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             {branches.map((branch, index) => (
               <a
                 key={branch.slug}
+                data-number={String(index+1).padStart(2,"0")}
                 href={`/${branch.slug}`}
                 className={`reveal d${index + 1} sb-location group overflow-hidden rounded-[4px] border border-white/10 bg-[#151517] hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D01E2E]`}
               >
@@ -362,7 +365,8 @@ export default async function HomePage() {
         </section>
 
         <section aria-labelledby="first-visit-title" className="mx-auto max-w-[1440px] border-t border-white/10 px-6 py-8 md:px-10">
-          <div className="grid gap-5 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-9">
+          <div className="sb-first grid gap-5 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-9">
+            <img src="/images/cheolsan/training-gallery/boxing-training-12.webp" alt="" loading="lazy" />
             <h2 id="first-visit-title" className="reveal text-2xl font-bold tracking-tight md:text-3xl">복싱 첫날 안내</h2>
             <div className="reveal d1 max-w-3xl space-y-3 break-keep text-sm leading-7 text-[#C9C9C9] md:text-base">
               <p><strong className="text-[#F5F4F1]">첫날에는 기본 자세와 스텝부터 배웁니다.</strong> 운영시간 내 편한 시간에 방문하면 관장·코치가 개인별 진도를 봐드립니다.</p>
@@ -447,7 +451,8 @@ export default async function HomePage() {
         ══════════════════════════════════════ */}
         <section id="programs" className="px-6 py-10 md:py-16 md:px-8" style={{ background: "#141416", scrollMarginTop: "120px" }}>
           <div className="mx-auto max-w-7xl">
-            <div className="mb-8">
+            <div className="sb-session mb-8">
+              <img loading="lazy" alt="" src="/images/gallery/moments/story1.jpg" />
               <h2 className="reveal d1 font-black leading-[1.05]" style={{ fontSize: "clamp(34px, 5vw, 62px)", letterSpacing: "-0.05em" }}>
                 스트롱에서 배우는 방식
               </h2>
@@ -515,7 +520,7 @@ export default async function HomePage() {
                   ["02", "다이어트 · 체력", "전신 운동으로 체지방 감량과 체력증진을 동시에."],
                   ["03", "관장 직접 지도", "개인 수준과 목표에 맞춰 관장·코치가 직접 잡아드립니다."],
                 ].map(([num, title, desc], i) => (
-                  <div key={num} className={`group reveal d${i + 1} p-6 transition-all duration-300 hover:-translate-y-1`}
+                  <div key={num} data-number={num} className={`group reveal d${i + 1} p-6 transition-all duration-300 hover:-translate-y-1`}
                     style={{ borderRadius: 4, border: "1px solid rgba(255,255,255,0.07)", background: "#141416" }}>
                     <h3 className="mb-3 text-2xl font-black" style={{ letterSpacing: "-0.04em", color: "#F5F4F1" }}>{title}</h3>
                     <p className="text-sm leading-7" style={{ color: "#8A8D91" }}>{desc}</p>

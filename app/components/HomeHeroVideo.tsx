@@ -46,6 +46,9 @@ export default function HomeHeroVideo() {
         playsInline
         preload="metadata"
         aria-label="스트롱복싱 소개 영상"
+        onTimeUpdate={({currentTarget:v})=>{
+          if(v.duration>0)v.parentElement?.style.setProperty("--played",String(v.currentTime/v.duration));
+        }}
         onPlaying={() => { setPlaying(true); setShowPoster(false); }}
         onPause={() => setPlaying(false)}
         onEnded={() => { setPlaying(false); setShowPoster(true); }}
