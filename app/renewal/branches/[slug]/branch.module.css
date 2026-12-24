@@ -127,3 +127,6 @@
   .page .hero { gap: 1rem; }
   .page .panel { padding-block: 2rem; }
 }
+
+.sentence { display: block; text-wrap: pretty; }
+.sentence + .sentence { margin-top: .28em; }

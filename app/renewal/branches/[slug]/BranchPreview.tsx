@@ -38,6 +38,12 @@ type Props = {
 const button = "inline-flex min-h-11 items-center justify-center rounded-lg px-2.5 py-2 text-center text-sm font-bold break-keep transition-colors active:brightness-90";
 const primary = button + " bg-[#D01E2E] text-white hover:bg-[#B71C2B]";
 const secondary = button + " border border-white/20 bg-[#222224] text-white hover:bg-[#303034]";
+function sentenceLines(text: string) {
+  return text.split(/(?<=[.!?])(?=\s)/u).map((sentence, index) => (
+    <span key={index} className={styles.sentence}>{sentence}</span>
+  ));
+}
+
 const card = styles.panel;
 const body = "break-keep text-sm leading-6 text-zinc-300";
 const coachDescriptions: Record<string, string> = {
@@ -104,7 +110,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
           <div className="md:row-start-1 md:col-start-1">
 
             <h1 className="mt-2 break-keep max-w-[24ch] text-[clamp(1.7rem,3.5vw,2.75rem)] font-black leading-[1.18] tracking-tight"><span className="mb-2 block text-sm font-bold text-[#FF868F]">{branch.area} 복싱장 · {branch.region}</span>스트롱복싱 {branch.name}</h1>
-            <p className="mt-2 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{copy.intro}</p>
+            <p className="mt-2 max-w-prose break-keep text-[15px] leading-relaxed text-zinc-100 sm:text-base">{sentenceLines(copy.intro)}</p>
             {(slug === "mokdong" || slug === "sinjeong") && (
               <div className="mt-4 empty:hidden">
                 <WinterPromotion branch={slug} />
@@ -156,7 +162,7 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
           <div className="grid gap-4 md:grid-cols-2">
             <div className={body}>
               <p className="font-bold text-white">{branch.address}</p>
-              <p className="mt-1">{branch.directions}</p>
+              <p className="mt-1">{sentenceLines(branch.directions)}</p>
               <p className="mt-1">출구별 도보 경로는 지도에서, 주차 가능 여부는 <a href={phone} className="underline">지점에 문의</a>해 주세요.</p>
               <ul className="mt-3 list-inside list-disc">{branch.hours.map((hours) => <li key={hours}>{hours}</li>)}</ul>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -185,9 +191,9 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
         </Section>
 
         <Section title={branch.name + " 지도진"}>
-          <p className={body}>{copy.coaching}</p>
+          <p className={body}>{sentenceLines(copy.coaching)}</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {coaches.map(({ name, role, instagram }) => <li key={instagram} className="rounded bg-white/5 p-3"><a className="font-bold underline-offset-4 hover:underline" href={"https://www.instagram.com/" + instagram + "/"} target="_blank" rel="noreferrer">{name} {role}</a>{coachDescriptions[instagram] && <p className={"mt-1 " + body}>{coachDescriptions[instagram]}</p>}</li>)}
+            {coaches.map(({ name, role, instagram }) => <li key={instagram} className="rounded bg-white/5 p-3"><a className="font-bold underline-offset-4 hover:underline" href={"https://www.instagram.com/" + instagram + "/"} target="_blank" rel="noreferrer">{name} {role}</a>{coachDescriptions[instagram] && <p className={"mt-1 " + body}>{sentenceLines(coachDescriptions[instagram])}</p>}</li>)}
             {coaches.length === 0 && <li><a className={secondary} href={branch.instagram} target="_blank" rel="noreferrer">{branch.name} 인스타그램</a></li>}
           </ul>
           <p className="mt-3 text-xs text-zinc-300">스트롱복싱 체육관 가입 단체 · KBF · KBM · KBC · KBA · KABA</p>
@@ -230,10 +236,10 @@ export default function BranchPreview({ branch, slug, query, photos, coaches, po
           <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {timeline.map(([time, step]) => <li key={time} className="rounded bg-white/5 p-3 text-sm"><span className="block text-xs font-bold text-[#FF868F]">{time}</span>{step}</li>)}
           </ol>
-          <p className={"mt-3 " + body}>진행 시간은 운동 경험과 체력에 따라 조정될 수 있습니다. 체험은 30,000원 현장결제이며 당일 등록 시 체험비가 전액 차감됩니다.</p>
+          <p className={"mt-3 " + body}>{sentenceLines("진행 시간은 운동 경험과 체력에 따라 조정될 수 있습니다. 체험은 30,000원 현장결제이며 당일 등록 시 체험비가 전액 차감됩니다.")}</p>
           <p className={"mt-2 " + body}>체험만 하고 돌아가셔도 괜찮습니다.</p>
           <h3 className="mb-2 mt-5 font-bold">자주 묻는 질문</h3>
-          {faq.map(({ question, answer }) => <details key={question} className="border-t border-white/10 py-3"><summary className="cursor-pointer text-sm font-bold">{question}</summary><p className={"mt-2 " + body}>{answer}</p></details>)}
+          {faq.map(({ question, answer }) => <details key={question} className="border-t border-white/10 py-3"><summary className="cursor-pointer text-sm font-bold">{question}</summary><p className={"mt-2 " + body}>{sentenceLines(answer)}</p></details>)}
         </Section>
 
         <div id="contact" className="scroll-mt-16 overflow-hidden rounded-lg border border-white/10">
