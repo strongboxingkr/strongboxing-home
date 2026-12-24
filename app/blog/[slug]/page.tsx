@@ -1,3 +1,4 @@
+import {related,branchKey,postImages} from "@/lib/search-visibility";
 import WinterBookingForm from "./WinterBookingForm";
 import { winterDates } from "@/lib/mokdong-winter-booking";
 import { db } from "@/lib/db";
@@ -113,6 +114,7 @@ export async function generateMetadata({
   return {
     title: { absolute: `${post.title} | 스트롱복싱` },
     description: metaDesc,
+    robots: { index:true, follow:true, "max-image-preview":"large" },
     alternates: {
       canonical: `${siteUrl}/blog/${post.slug}`,
     },
@@ -123,7 +125,7 @@ export async function generateMetadata({
       siteName: "스트롱복싱",
       locale: "ko_KR",
       type: "article",
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: post.title }],
+      images: [{ url: imageUrl, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
@@ -153,54 +155,18 @@ export default async function BlogDetailPage({
 
   const post = rows[0];
 
-  // 관련 글 3단계 fallback
   let relatedPosts: any[] = [];
   let relatedTitle = "함께 보면 좋은 글";
 
   if (post) {
-    // 1순위: 같은 지점 + 같은 카테고리
-    const [relSameRows]: any = await db.query(
-      `SELECT id, title, slug, branch_name, category, created_at
-       FROM homepage_posts
-       WHERE slug != ? AND branch_name = ? AND category = ?
+    const [pool]: any = await db.query(
+      `SELECT id,title,slug,branch_name,category,created_at FROM homepage_posts
+       WHERE slug != ? AND branch_name IS NOT NULL AND branch_name != ''
          AND NOT (branch_name = '전체' AND category = '복싱정보')
-       ORDER BY created_at DESC LIMIT 5`,
-      [slug, post.branch_name, post.category]
-    );
-    relatedPosts = relSameRows;
-
-    // 2순위: 같은 카테고리 (지점 무관)
-    if (relatedPosts.length < 5) {
-      const exclude1 = [slug, ...relatedPosts.map((p: any) => p.slug)];
-      const ph1 = exclude1.map(() => "?").join(", ");
-      const [relCatRows]: any = await db.query(
-        `SELECT id, title, slug, branch_name, category, created_at
-         FROM homepage_posts
-         WHERE slug NOT IN (${ph1}) AND category = ?
-           AND NOT (branch_name = '전체' AND category = '복싱정보')
-         ORDER BY created_at DESC LIMIT ?`,
-        [...exclude1, post.category, 5 - relatedPosts.length]
-      );
-      relatedPosts = [...relatedPosts, ...relCatRows];
-    }
-
-    // 3순위: 최신 글로 채우기
-    if (relatedPosts.length < 5) {
-      const exclude2 = [slug, ...relatedPosts.map((p: any) => p.slug)];
-      const ph2 = exclude2.map(() => "?").join(", ");
-      const [relLatestRows]: any = await db.query(
-        `SELECT id, title, slug, branch_name, category, created_at
-         FROM homepage_posts
-         WHERE slug NOT IN (${ph2})
-           AND NOT (branch_name = '전체' AND category = '복싱정보')
-         ORDER BY created_at DESC LIMIT ?`,
-        [...exclude2, 5 - relatedPosts.length]
-      );
-      relatedPosts = [...relatedPosts, ...relLatestRows];
-    }
-
+       ORDER BY id DESC`,[post.slug]);
+    relatedPosts = related(post,pool);
     // 결과가 모두 같은 지점이면 지점별 제목, 아니면 범용 제목
-    const allSameBranch = relatedPosts.every((p: any) => p.branch_name === post.branch_name);
+    const allSameBranch = relatedPosts.every((p: any) => p.branch_name === post.branch_name && p.category === post.category);
     if (allSameBranch && relatedPosts.length > 0) {
       const labelMap: Record<string, string> = {
         소식: "같은 지점의 다른 소식",
@@ -222,9 +188,16 @@ export default async function BlogDetailPage({
 
   const imageUrl = pickPostImage(post);
 
+  const branchId=branchKey(post.branch_name);
+  const photos=postImages(post);
   const articleJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
+    "@id":siteUrl+"/blog/"+post.slug+"#article",
+    inLanguage:"ko-KR",
+    articleSection:post.category,
+    about:branchId?{"@id":siteUrl+"/"+branchId+"#localbusiness","@type":"ExerciseGym",name:"스트롱복싱 "+post.branch_name,url:siteUrl+"/"+branchId}:undefined,
+    isPartOf:{"@type":"Blog",url:siteUrl+"/blog",name:"스트롱복싱 블로그"},
     headline: post.title,
     description: post.description,
     author: {
@@ -240,8 +213,7 @@ export default async function BlogDetailPage({
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
     datePublished: post.created_at,
-    dateModified: post.created_at,
-    image: imageUrl ? [imageUrl] : undefined,
+    image: photos.length ? photos : imageUrl ? [imageUrl] : undefined,
   };
 
   const breadcrumbJsonLd = {
@@ -269,16 +241,16 @@ export default async function BlogDetailPage({
     <main className="min-h-screen bg-[#0E0E10] text-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g,"\\u003c") }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g,"\\u003c") }}
       />
       {faqJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g,"\\u003c") }}
         />
       )}
 

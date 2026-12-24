@@ -35,13 +35,16 @@ export async function GET(){
       gap?"홈페이지 웹문서 상위 20개 미확인":"",
       s?.tag?"카페·지식iN 제목에서 ‘"+s.tag+"’ 관련 표현 "+s.mentions+"건":""
     ].filter(Boolean).join(" · ");
-    return {slug,name:b.name,term,last,reason,score,context,topic:s?.topic};
+    const dropped=!!before && (!rank||rank>before);
+    return {slug,name:b.name,term,last,reason,score,context,topic:s?.topic,dropped};
   }));
   const latest=options.map(x=>x.last||"").sort().at(-1)||"";
   const eligible=options.filter(x=>x.last===latest && latest>=date(day-1));
-  const best=Math.max(...eligible.map(x=>x.score));
-  const pool=eligible.filter(x=>x.score===best);
+  const declines=eligible.filter(x=>x.dropped);
+  const focus=declines.length?declines:eligible;
+  const best=Math.max(...focus.map(x=>x.score));
+  const pool=focus.filter(x=>x.score===best);
   const pick=pool[day%pool.length];
   const topics=["처음 가는 날 무엇을 준비하면 좋을까요?","첫 수업은 어떻게 진행될까요?","운동이 처음이라면 체험 전에 확인할 세 가지","처음 방문하는 분을 위한 시설과 운동 공간 소개"];
-  return Response.json(pick?{...pick,title:pick.term+", "+(pick.topic||topics[day%topics.length])}:null,{headers:{"Cache-Control":"private, no-store"}});
+  return Response.json(pick?{...pick,declines:declines.length,title:pick.term+", "+(pick.topic||topics[day%topics.length])}:null,{headers:{"Cache-Control":"private, no-store"}});
 }

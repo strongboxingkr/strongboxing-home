@@ -1,3 +1,4 @@
+import {postImages} from "@/lib/search-visibility";
 import { branchSlugs } from "@/lib/branch-landing";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -16,8 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...branchSlugs.map((slug) => "/" + slug),
   ];
 
-  const [posts] = await db.query<(RowDataPacket & { slug: string })[]>(`
-    SELECT slug
+  const [posts] = await db.query<(RowDataPacket & { slug: string; thumbnail:string; content:string })[]>(`
+    SELECT slug, thumbnail, content
     FROM homepage_posts
     WHERE branch_name IS NOT NULL AND branch_name != ''
       AND NOT (branch_name = '전체' AND category = '복싱정보')
@@ -26,12 +27,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = routes.map((route) => ({
     url: `${baseUrl}${route}`,
+    images: branchSlugs.some(s=>route==="/"+s)?[baseUrl+"/images/branches/search"+route+".jpg"]:undefined,
     changeFrequency: "daily" as const,
     priority: route === "" ? 1 : branchSlugs.some((slug) => route === "/" + slug) ? 0.9 : 0.8,
   }));
 
   const blogRoutes = posts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
+    url: `${baseUrl}/blog/${encodeURIComponent(post.slug)}`,
+    images: postImages(post).map(url=>url.replaceAll("&","&amp;")),
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));

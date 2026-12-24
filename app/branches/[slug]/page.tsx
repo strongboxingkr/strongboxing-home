@@ -1,4 +1,5 @@
 import { getBranchNaverBlog } from "@/lib/naver-branch-blog";
+import { areas } from "@/lib/search-visibility";
 import { branchLanding, branchSlugs } from "@/lib/branch-landing";
 import { branchTrainingPhotos } from "@/lib/branch-training-photos";
 import { db } from "@/lib/db";
@@ -254,7 +255,7 @@ function getLocalClips(slug: string, branchName: string): PreviewReel[] {
   }));
 }
 
-function branchStructuredData(slug: string, branch: Branch, faq: { question: string; answer: string }[]) {
+function branchStructuredData(slug: string, branch: Branch, photos: {src:string}[], faq: { question: string; answer: string }[]) {
   const origin = "https://strongboxing.kr";
   const url = origin + "/" + slug;
   return JSON.stringify({
@@ -264,11 +265,13 @@ function branchStructuredData(slug: string, branch: Branch, faq: { question: str
         "@type": ["LocalBusiness", "ExerciseGym"],
         "@id": url + "#localbusiness",
         name: branch.fullName,
-        sameAs: [branch.instagram],
+        sameAs: [branch.instagram,branch.naverMap].filter(Boolean),
+        areaServed: areas[slug],
+
         mainEntityOfPage: url,
         url,
         description: branchLanding[slug as keyof typeof branchLanding].description,
-        image: origin + branch.searchImage,
+        image: [origin + branch.searchImage,...photos.map(p=>new URL(p.src,origin).href)],
         telephone: branch.phone.replace(/^0/, "+82-"),
         geo: slug === "cheolsan" ? { "@type": "GeoCoordinates", latitude: 37.4895495, longitude: 126.8652713 } : undefined,
         parentOrganization: { "@type": "Organization", name: "스트롱복싱", url: origin + "/" },
@@ -286,7 +289,13 @@ function branchStructuredData(slug: string, branch: Branch, faq: { question: str
         openingHoursSpecification: branch.openingHoursSpec.map((hours) => ({ ...hours, closes: hours.closes === "24:00" ? "00:00" : hours.closes })),
       },
       {
+        "@type":"BreadcrumbList",
+        itemListElement:[{"@type":"ListItem",position:1,name:"스트롱복싱",item:origin+"/"},{"@type":"ListItem",position:2,name:branch.fullName,item:url}]
+      },
+      {
         "@type": "FAQPage",
+        "@id":url+"#faq",
+        about:{"@id":url+"#localbusiness"},
         mainEntity: faq.map(({ question, answer }) => ({
           "@type": "Question",
           name: question,
@@ -351,7 +360,7 @@ export default async function BranchPage({ params, searchParams }: { params: Pro
         ].slice(0, 3);
     return (
       <>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: branchStructuredData(slug, branch, faqItems) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: branchStructuredData(slug, branch, heroPhotos.filter(p=>!!p.src), faqItems) }} />
       <BranchPreview
         branch={branch}
         slug={slug as keyof typeof branchLanding}

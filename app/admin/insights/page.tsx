@@ -1,4 +1,4 @@
-import {readSignals} from "./signals";
+import {readSignals,discovery} from "./signals";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -24,7 +24,7 @@ export default async function Page() {
       WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 91 DAY`)
   ]);
   const rows = file.status === "fulfilled" ? Papa.parse<string[]>(file.value,{skipEmptyLines:true}).data.slice(1) : [];
-  const signals=await readSignals();
+  const [signals,ideas]=await Promise.all([readSignals(),discovery()]);
   const branches = Object.entries(targets).map(([slug,b])=>{
     const terms = b.terms.map(term=>{
       const history = new Map<string,{date:string,rank:number|null,error:boolean}>();
@@ -42,7 +42,7 @@ export default async function Page() {
       source:["naver_blog","naver_place","instagram","kakao"].includes(r.channel) ? String(r.channel) : r.channel ? "other" : "",
       linked:r.campaign==="local_"+slug && b.terms.includes(r.keyword) && ["naver_blog","naver_place","instagram","kakao"].includes(r.channel)
     })) : [];
-    return {slug,name:b.name,terms,reservations};
+    return {slug,name:b.name,terms,reservations,discovery:ideas[slug]};
   });
   return <Dashboard branches={branches} today={today} unavailable={bookings.status==="rejected"} />;
 }

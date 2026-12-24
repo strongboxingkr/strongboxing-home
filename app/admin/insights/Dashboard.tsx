@@ -1,18 +1,19 @@
 "use client";
 import Evidence from "./Evidence";
-import type {Signal} from "./signals";
+import type {Signal,Discovery} from "./signals";
 import {useState} from "react";
 import s from "./report.module.css";
 
 type Reading={date:string;rank:number|null;error:boolean};
 type Booking={day:string;trial:boolean;registered:boolean;canceled:boolean;missed:boolean;term:string;source:string;linked:boolean};
-type Branch={slug:string;name:string;terms:{term:string;signal?:Signal;history:Reading[]}[];reservations:Booking[]};
+type Branch={discovery?:Discovery;slug:string;name:string;terms:{term:string;signal?:Signal;history:Reading[]}[];reservations:Booking[]};
 const channels:Record<string,string>={naver_blog:"네이버 블로그",naver_place:"네이버 플레이스",instagram:"인스타그램",kakao:"카카오톡"};
 const topics:Record<string,string>={gaebong:"복싱과 웨이트를 함께 하는 회원들의 하루",sinjeong:"첫 수업을 앞둔 아이와 부모님이 궁금해하는 것들",mokdong:"방과 후와 퇴근 후, 시간대별 수업 풍경",cheolsan:"토요일과 일요일에 운동하는 회원들의 이야기",yeongdeungpo:"퇴근 후 처음 복싱장을 찾는 분을 위한 체험 안내"};
 const label=(v?:Reading)=>!v?"기록 없음":v.error?"조회 오류":v.rank?v.rank+"위":"미확인";
 const count=(list:Booking[],key:keyof Booking)=>list.filter(x=>x[key]).length;
 
 export default function Dashboard({branches,today,unavailable}:{branches:Branch[];today:string;unavailable:boolean}){
+ const [termCopy,setTermCopy]=useState("");
  const [branch,setBranch]=useState("");
  const [days,setDays]=useState(30);
  const [channel,setChannel]=useState("naver_blog");
@@ -38,6 +39,33 @@ export default function Dashboard({branches,today,unavailable}:{branches:Branch[
  {unavailable&&<p role="alert">예약 통계를 읽지 못했습니다. 예약 관리에서 확인해 주세요.</p>}
  <div className={s.row}><div className={s.row}>{[{slug:"",name:"전체"},...branches].map(b=><button key={b.slug} aria-pressed={branch===b.slug} onClick={()=>{setBranch(b.slug);setManual("");setCopied("")}}>{b.name}</button>)}</div>
  <select aria-label="조회 기간" value={days} onChange={e=>setDays(+e.target.value)}>{[7,30,90].map(d=><option key={d} value={d}>최근 {d}일</option>)}</select></div>
+ <section id="opportunities">
+ <h2>어디에 홍보하면 좋을까요?</h2>
+ <p>오늘과 어제 중 가장 최근 지역 검색 결과를 지난 7일 내 직전 정상 조회와 비교해요. 새 키워드는 매일 오전 9시 25분에 따로 확인해요.</p>
+ {visible.map(b=>{
+ const alerts=b.terms.flatMap(t=>{
+ const valid=t.history.filter(h=>!h.error && Date.parse(today)-Date.parse(h.date.slice(0,10))<=7*86400000);
+ const a=valid.at(-2),z=valid.at(-1);
+ if(!a?.rank||!z||z.date.slice(0,10)!==latest?.slice(0,10)||Date.parse(today)-Date.parse(z.date.slice(0,10))>86400000||(z.rank&&z.rank<=a.rank))return [];
+ return [<div className="mt-2 rounded-lg bg-orange-50 p-3 font-bold text-orange-900" key={t.term}>{t.term} · {a.date.slice(5,10)} {a.rank}위 → {z.date.slice(5,10)} {z.rank?z.rank+"위":"상위 5개에서 빠짐"}</div>];
+ });
+ const d=b.discovery;
+ return <div className="mt-4 border-t border-slate-200 pt-4" key={b.slug}>
+ <strong>{b.name}</strong>{alerts}
+ {!alerts.length&&<p>{b.terms.every(t=>t.history.filter(h=>!h.error).length<2)?"첫 기록부터 모으고 있어요. 두 번째 정상 조회부터 비교해요.":"최근 비교 가능한 기록에서 하락이 감지되지 않았어요."}</p>}
+ {!d?<p>새 키워드 조회 대기 중</p>:<>
+ {d.ideas.map((i,n)=><details key={i.term} open={n===0&&!!branch}>
+ <summary>추천 · {i.term}</summary>
+ <p>지역 검색 {i.rank?i.rank+"위":"상위 5개에 없음"} · 홈페이지 {i.web?i.web+"번째":"웹문서 상위 20개에 없음"}</p>
+ <p>{d.date} 지점 관련 글 제목 중 주제 관련 표현 {i.count}건 · 지역명도 함께 나온 제목 {i.local}건</p>
+ <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(i.term);setTermCopy(i.term)}catch{window.prompt("키워드를 복사하세요",i.term)}}}>{termCopy===i.term?"복사 완료":"키워드 복사"}</button>
+ </details>)}
+ {!d.ideas.length&&<p>{d.checked?"이번에 조회한 후보는 두 검색 결과에 모두 보여요.":"추천할 자료가 부족해요."}</p>}
+ {!!d.errors&&<p>조회 실패 또는 지점 구분이 어려운 후보 {d.errors}개는 제외했어요.</p>}</>}
+ </div>
+ })}
+ <p>네이버 API 기준입니다. 공개 글 제목에서 주제를 골라 지역명과 조합해 검색해 봤어요. 실제 검색량이나 플레이스 앱 순위와 다를 수 있어요.</p>
+ </section>
  <div className={s.stats}>{[["예약 접수",n(active.length)],["홍보 링크 예약",n(linked.length)],["등록 완료",n(count(active,"registered"))],["예약 → 등록",!active.length?"—":(100*count(active,"registered")/active.length).toFixed(1)+"%"]].map(([title,value])=><div key={title}>{title}<strong>{value}</strong></div>)}</div>
  <p>{since} ~ {today} 접수 기준 · 취소 {n(count(all,"canceled"))}건 제외 · 노쇼 {n(count(active,"missed"))}건 포함 · 출처 미확인 {n(active.filter(x=>!x.source).length)}건</p>
  <section><h2>채널별 예약</h2>
