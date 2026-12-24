@@ -1,3 +1,4 @@
+import {readSignals} from "../insights/signals";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -10,6 +11,7 @@ export async function GET(){
   const date=(n:number)=>new Date(n*86400000).toISOString().slice(0,10);
   const file=await fs.readFile(path.join(os.homedir(),"strong-rank","rank_history.csv"),"utf8").catch(()=>"");
   const rows=Papa.parse<string[]>(file,{skipEmptyLines:true}).data.slice(1);
+  const signals=await readSignals();
   const options=Object.entries(branches).flatMap(([slug,b])=>b.terms.map(term=>{
     const records=new Map<string,number>();
     for(const [stamp,name,key,source,value,state] of rows){
@@ -23,8 +25,17 @@ export async function GET(){
       : before && rank>before ? prev+" "+before+"위 → "+rank+"위로 내려갔어요."
       : !rank ? "상위 5개 결과에서 지점이 확인되지 않아 노출을 시험해 볼 키워드예요."
       : rank===1 ? "현재 1위인 키워드로 노출을 이어가세요." : "현재 "+rank+"위로, 노출을 더 높여 볼 키워드예요.";
-    const score=before && !rank ? 20 : before && rank>before ? 10+rank-before : rank||6;
-    return {slug,name:b.name,term,last,reason,score};
+    const base=before && !rank ? 20 : before && rank>before ? 10+rank-before : rank||6;
+    const s=signals[term];
+    const growth=s?.change??0;
+    const gap=s?.webkr?.length===0;
+    const score=base+(growth>0?2:0)+(gap?1:0);
+    const context=[
+      growth>0?"주간 관심도 +"+growth+"%":"",
+      gap?"홈페이지 웹문서 상위 20개 미확인":"",
+      s?.tag?"카페·지식iN 제목에서 ‘"+s.tag+"’ 관련 표현 "+s.mentions+"건":""
+    ].filter(Boolean).join(" · ");
+    return {slug,name:b.name,term,last,reason,score,context,topic:s?.topic};
   }));
   const latest=options.map(x=>x.last||"").sort().at(-1)||"";
   const eligible=options.filter(x=>x.last===latest && latest>=date(day-1));
@@ -32,5 +43,5 @@ export async function GET(){
   const pool=eligible.filter(x=>x.score===best);
   const pick=pool[day%pool.length];
   const topics=["처음 가는 날 무엇을 준비하면 좋을까요?","첫 수업은 어떻게 진행될까요?","운동이 처음이라면 체험 전에 확인할 세 가지","처음 방문하는 분을 위한 시설과 운동 공간 소개"];
-  return Response.json(pick?{...pick,title:pick.term+", "+topics[day%topics.length]}:null,{headers:{"Cache-Control":"private, no-store"}});
+  return Response.json(pick?{...pick,title:pick.term+", "+(pick.topic||topics[day%topics.length])}:null,{headers:{"Cache-Control":"private, no-store"}});
 }

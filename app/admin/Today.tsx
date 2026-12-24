@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-type PickData={name:string;term:string;slug:string;reason:string;last:string;title:string};
+type PickData={context?:string;name:string;term:string;slug:string;reason:string;last:string;title:string};
 export default function Today({apply}:{apply:(p:PickData)=>void}){
   const [pick,setPick]=useState<PickData|null>();
   const [source,setSource]=useState("naver_blog");
@@ -20,7 +20,8 @@ export default function Today({apply}:{apply:(p:PickData)=>void}){
     <div className="flex flex-wrap justify-between gap-2 text-sm"><strong className="text-amber-300">오늘의 홍보 추천</strong><a href="/admin/insights">지점별 성과 보기 →</a></div>
     {pick?<><h2 className="mt-5 text-2xl font-black tracking-tight sm:text-4xl">{pick.name} · {pick.term}</h2>
       <p className="mt-3 text-slate-200">{pick.reason}</p>
-      <p className="mt-1 text-xs text-slate-300">{pick.last} 네이버 지역 검색 API 기준 · 동점은 날짜별 순환</p>
+      {pick.context&&<p className="mt-2 text-sm text-amber-200">{pick.context}</p>}
+      <p className="mt-1 text-xs text-slate-300">{pick.last} 지역 검색 순위와 주간 관심도 상승, 홈페이지 웹문서 노출을 반영 · 동점은 날짜별 순환</p>
       <div className="my-5 rounded-xl bg-white/10 p-4"><p className="mb-1 text-xs text-slate-300">추천 제목</p><strong>{pick.title}</strong></div>
       <div className="flex flex-wrap gap-2 text-sm font-bold">
         <button type="button" className="rounded-xl bg-amber-300 px-4 py-3 text-slate-950" onClick={()=>apply(pick)}>블로그 글 작성 ↓</button>

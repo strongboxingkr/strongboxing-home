@@ -33,3 +33,4 @@
 .item details[open]{grid-column:1/-1}
 .item details[open] p{font-size:11px}
 }
+.item .full:has(details){padding:0;border:0;font-weight:400;min-width:0}.item .full details[open]{max-height:none;overflow:visible}.item .full a{overflow-wrap:anywhere}

@@ -1,3 +1,4 @@
+import {readSignals} from "./signals";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -23,6 +24,7 @@ export default async function Page() {
       WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 91 DAY`)
   ]);
   const rows = file.status === "fulfilled" ? Papa.parse<string[]>(file.value,{skipEmptyLines:true}).data.slice(1) : [];
+  const signals=await readSignals();
   const branches = Object.entries(targets).map(([slug,b])=>{
     const terms = b.terms.map(term=>{
       const history = new Map<string,{date:string,rank:number|null,error:boolean}>();
@@ -31,7 +33,7 @@ export default async function Page() {
         const rank = state==="ok" && /^[1-5]$/.test(value) ? Number(value) : null;
         history.set(date.slice(0,10),{date,rank,error:!rank && state!=="not_matched"});
       }
-      return {term,history:Array.from(history.values()).slice(-91)};
+      return {term,signal:signals[term],history:Array.from(history.values()).slice(-91)};
     });
     const reservations = bookings.status==="fulfilled" ? bookings.value[0].filter(r=>r.branch===b.name).map(r=>({
       day:String(r.day), trial:r.reservation_type==="일일 체험", registered:r.status==="등록완료",

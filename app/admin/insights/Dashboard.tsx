@@ -1,10 +1,12 @@
 "use client";
+import Evidence from "./Evidence";
+import type {Signal} from "./signals";
 import {useState} from "react";
 import s from "./report.module.css";
 
 type Reading={date:string;rank:number|null;error:boolean};
 type Booking={day:string;trial:boolean;registered:boolean;canceled:boolean;missed:boolean;term:string;source:string;linked:boolean};
-type Branch={slug:string;name:string;terms:{term:string;history:Reading[]}[];reservations:Booking[]};
+type Branch={slug:string;name:string;terms:{term:string;signal?:Signal;history:Reading[]}[];reservations:Booking[]};
 const channels:Record<string,string>={naver_blog:"네이버 블로그",naver_place:"네이버 플레이스",instagram:"인스타그램",kakao:"카카오톡"};
 const topics:Record<string,string>={gaebong:"복싱과 웨이트를 함께 하는 회원들의 하루",sinjeong:"첫 수업을 앞둔 아이와 부모님이 궁금해하는 것들",mokdong:"방과 후와 퇴근 후, 시간대별 수업 풍경",cheolsan:"토요일과 일요일에 운동하는 회원들의 이야기",yeongdeungpo:"퇴근 후 처음 복싱장을 찾는 분을 위한 체험 안내"};
 const label=(v?:Reading)=>!v?"기록 없음":v.error?"조회 오류":v.rank?v.rank+"위":"미확인";
@@ -62,13 +64,14 @@ export default function Dashboard({branches,today,unavailable}:{branches:Branch[
  const pick=rows.filter(t=>t.last&&!t.last.error&&t.last.date.slice(0,10)===latest?.slice(0,10)).sort((a,b)=>(b.last?.rank??6)-(a.last?.rank??6)||b.results.length-a.results.length)[0];
  return <section key={b.slug}>
  <div className={s.row}><h2>{b.name}</h2><b>상담 {n(bookings.length-count(bookings,"trial"))} · 체험 {n(count(bookings,"trial"))} · 등록 {n(count(bookings,"registered"))}</b></div>
- {pick&&<div className={s.idea}><strong>{pick.term}</strong> · {pick.last?.rank===null?"상호·주소 확인 후 노출 테스트":pick.last?.rank===1?"상위 노출 유지":"지점 내 낮은 순위부터 보강"}<div>추천 주제　{topics[b.slug]}</div></div>}
- {rows.map(({term,history,last,diff,results})=><div className={s.item} key={term}>
+ {pick&&<div className={s.idea}><strong>{pick.term}</strong> · {pick.last?.rank===null?"상호·주소 확인 후 노출 테스트":pick.last?.rank===1?"상위 노출 유지":"지점 내 낮은 순위부터 보강"}<div>추천 주제　{pick.signal?.topic||topics[b.slug]}</div></div>}
+ {rows.map(({term,signal,history,last,diff,results})=><div className={s.item} key={term}>
  <div><b>{term}</b><p>링크 예약 {n(results.length)} · 등록 {n(count(results,"registered"))}</p></div>
  <div><strong>{label(last)}</strong> <small>{diff===null?"":diff===0?"유지":diff>0?"▲"+diff:"▼"+(-diff)}</small>
  <details><summary>기록 {history.length}일</summary>{history.slice().reverse().map(v=><p key={v.date}>{v.date.slice(0,10)}　{label(v)}</p>)}</details></div>
  <button onClick={()=>copy(b.slug,term)}>{copied===b.slug+term+channel?"복사 완료":"링크 복사"}</button>
  {manual.includes("/"+b.slug+"?")&&manual.endsWith(new URLSearchParams({utm_term:term}).toString())&&<input className={s.full} readOnly aria-label="직접 복사" value={manual} onFocus={e=>e.target.select()}/>}
+ <div className={s.full}><Evidence data={signal}/></div>
  </div>)}
  <p>순위 변화는 기간 내 직전 수집일과 비교합니다. 추천은 최신 수집 결과를 기준으로 하며 검색량 예측이 아닙니다.</p>
  </section>})}
