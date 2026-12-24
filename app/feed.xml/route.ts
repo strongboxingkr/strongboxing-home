@@ -17,25 +17,26 @@ export async function GET() {
   const [rows]: any = await db.query(`
     SELECT title, slug, description, branch_name, created_at
     FROM homepage_posts
-    WHERE branch_name IS NOT NULL AND branch_name NOT IN ('', '전체')
-    ORDER BY created_at DESC
+    WHERE branch_name IS NOT NULL AND branch_name != ''
+      AND NOT (branch_name = '전체' AND category = '복싱정보')
+    ORDER BY created_at DESC, id DESC
     LIMIT 50
   `);
 
   const items = (rows as any[])
     .map((post: any) => {
-      const url = `${SITE_URL}/blog/${post.slug}`;
+      const url = escapeXml(`${SITE_URL}/blog/${encodeURIComponent(post.slug)}`);
       const pubDate = new Date(post.created_at).toUTCString();
       const desc = post.description
         ? escapeXml(post.description)
         : `${escapeXml(post.branch_name)} 스트롱복싱 소식`;
       return `
     <item>
-      <title><![CDATA[${post.title}]]></title>
+      <title>${escapeXml(post.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <description><![CDATA[${desc}]]></description>
-      <category><![CDATA[${post.branch_name}]]></category>
+      <description>${desc}</description>
+      <category>${escapeXml(post.branch_name)}</category>
       <pubDate>${pubDate}</pubDate>
     </item>`;
     })
