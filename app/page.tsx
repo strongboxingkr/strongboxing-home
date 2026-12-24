@@ -1,3 +1,4 @@
+import "./home-front.css";
 import WinterPromotion from "./components/WinterPromotion";
 import MemberCount from "./components/MemberCount";
 import { db } from "@/lib/db";
@@ -266,7 +267,7 @@ export default async function HomePage() {
       ))}
       {/*<SplashScreen />*/}
 
-      <main style={{ background: "#0E0E10", color: "#F5F4F1" }} className="min-h-screen overflow-x-clip">
+      <main style={{ background: "#0E0E10", color: "#F5F4F1" }} className="sb-front min-h-screen overflow-x-clip">
         <RevealObserver />
 
         <SiteHeader />
@@ -274,7 +275,7 @@ export default async function HomePage() {
         {/* ══════════════════════════════════════
             HERO — 좌: 카피 / 우: 소개 영상
         ══════════════════════════════════════ */}
-        <section className="relative overflow-hidden" style={{ background: "#0E0E10", scrollMarginTop: "120px" }}>
+        <section className="sb-hero relative overflow-hidden" style={{ background: "#0E0E10", scrollMarginTop: "120px" }}>
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
             <div className="grid items-center gap-5 pb-7 pt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:py-32">
               <div className="flex min-w-0 flex-col justify-center">
@@ -331,7 +332,7 @@ export default async function HomePage() {
               <a
                 key={branch.slug}
                 href={`/${branch.slug}`}
-                className={`reveal d${index + 1} group overflow-hidden rounded-[4px] border border-white/10 bg-[#151517] hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D01E2E]`}
+                className={`reveal d${index + 1} sb-location group overflow-hidden rounded-[4px] border border-white/10 bg-[#151517] hover:border-[#D01E2E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D01E2E]`}
               >
                 <img
                   src={branch.cardImage ?? branch.image}
@@ -353,7 +354,7 @@ export default async function HomePage() {
               </a>
             ))}
           </div>
-          <div className="mt-4 grid gap-2 empty:hidden">
+          <div className="sb-promos mt-4 grid gap-2 empty:hidden">
             <PopupBanner />
             <WinterPromotion branch="mokdong" />
             <WinterPromotion branch="sinjeong" />
