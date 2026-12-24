@@ -31,7 +31,7 @@ const branchInfo: any = {
   신정점: {
     status: "운영 중인 지점",
     area: "서울시 양천구 신정동",
-    hours: "월-금 10:00~24:00, 토 10:00~16:00",
+    hours: "월-금 10:00~24:00 (14:00~15:00 휴게), 토 10:00~16:00",
     note: "키즈/어린이 회원이 특히 많고 직장인·주부·초보 회원도 많음. 아이 데리고 오는 부모, 방과 후 오는 초등학생 회원도 있음. 키즈 복싱 관련 내용을 자연스럽게 포함 가능",
     seoKeywords: ["신정 복싱", "신정동 복싱", "신정 키즈복싱", "양천구 어린이복싱", "신정 다이어트"],
   },
@@ -55,7 +55,7 @@ const branchInfo: any = {
 
 export async function POST(request: Request) {
   try {
-    const { keyword, branch_name } = await request.json();
+    const { keyword, branch_name, topic } = await request.json();
 
     if (!keyword) {
       return Response.json(
@@ -119,7 +119,9 @@ export async function POST(request: Request) {
       "운동 습관이 없는 사람이 복싱으로 처음 운동 루틴을 만든 이야기",
       "복싱이 정신건강, 우울감 해소, 자존감 회복에 도움 되는 이유로",
     ];
-    const angle = angles[Math.floor(Math.random() * angles.length)];
+    const focus = typeof topic === "string" ? topic.trim().slice(0, 150) : "";
+    const angle = focus ? "다음 제목에 직접 답하는 글을 쓰고 제목을 그대로 사용하세요. " + focus
+      : angles[Math.floor(Math.random() * angles.length)];
 
     const response = await client.responses.create({
       model: "gpt-4.1-mini",
@@ -194,9 +196,13 @@ ${angle}
 `,
     });
 
-    const text = response.output_text.trim();
+    const text = response.output_text.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
     const json = JSON.parse(text);
-    if (json.content) json.content = mdHeadingsToHtml(json.content);
+    if (!json.title?.trim() || !json.content?.trim()) throw Error("Empty generated article");
+    const plain = json.content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    json.content = plain.split(/\r?\n/).map((line: string) =>
+      /^#{1,3} /.test(line) ? mdHeadingsToHtml(line) : line.trim() ? "<p>" + line + "</p>" : ""
+    ).join("");
 
     return Response.json({
       ok: true,

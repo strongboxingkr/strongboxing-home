@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import type { ResultSetHeader } from "mysql2";
 
 export async function GET() {
   try {
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
       seo_keywords,
     } = await req.json();
 
-    await db.query(
+    const [result] = await db.query<ResultSetHeader>(
       `
       INSERT INTO naver_blog_posts
       (
@@ -64,6 +65,7 @@ export async function POST(req: Request) {
 
     return Response.json({
       ok: true,
+      id: result.insertId,
     });
   } catch (error) {
     console.error(error);

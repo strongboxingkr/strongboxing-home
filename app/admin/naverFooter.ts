@@ -1,6 +1,21 @@
 import branches from "./insights/branches.json";
 
 const contacts = {
+  gaebong: {
+    map: "https://naver.me/5aFquqcz",
+    booking: "https://m.booking.naver.com/booking/13/bizes/1440071?theme=place&entry=pll&lang=ko&area=pll",
+    instagram: "@strongboxing_gaebong",
+  },
+  sinjeong: {
+    map: "https://naver.me/5nhXvzXH",
+    booking: "https://booking.naver.com/booking/13/bizes/1367177",
+    instagram: "@strongboxing.sinjeong",
+  },
+  yeongdeungpo: {
+    map: "https://naver.me/G4yQwkR0",
+    booking: "https://m.booking.naver.com/booking/13/bizes/1440022?theme=place&entry=pll&lang=ko&area=pll",
+    instagram: "@stron_gboxinggym",
+  },
   mokdong: {
     map: "https://naver.me/GII8f9Qv",
     booking: "https://booking.naver.com/booking/13/bizes/1510638",

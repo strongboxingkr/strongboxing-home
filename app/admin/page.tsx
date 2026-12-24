@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./mobile-editor.css";
-import Today from "./Today";
+import Today, { type WritingPick } from "./Today";
+import branches from "./insights/branches.json";
+
+function branchSlug(name: string) {
+  return Object.entries(branches).find(([, item]) => item.name === name)?.[0] ?? "strongboxing";
+}
 import MarkdownContent from "@/app/blog/[slug]/MarkdownContent";
 import RichTextEditor, { RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import { FIRST_BOXING_POPUP_SLUG } from "@/lib/first-boxing-popup";
@@ -138,15 +143,12 @@ export default function AdminPage() {
   const editorRef = useRef<RichTextEditorHandle>(null);
   const slugManuallyEdited = useRef(false);
 
-  const slugSuggestions = [
-    "mokdong-boxing-gym-intro",
-    "strongboxing-mokdong-intro",
-    "mokdong-boxing-first-visit",
-    "mokdong-boxing-diet",
-    "mokdong-women-boxing",
-    "mokdong-boxing-class",
-    "mokdong-boxing-workout",
-  ];
+  const prefix = branchSlug(branchName);
+  const slugSuggestions = ["gym-intro", "first-visit", "diet", "class", "workout"]
+    .map(suffix => prefix + "-boxing-" + suffix);
+  const [generatedFor, setGeneratedFor] = useState<WritingPick>();
+  const currentTitle = content && !editingId && generatedFor?.name === branchName && generatedFor.term === keyword ? generatedFor.title : "";
+  const writing = useRef(false);
 
   useEffect(() => {
     const requestedSlug = new URLSearchParams(window.location.search).get("edit");
@@ -233,39 +235,68 @@ export default function AdminPage() {
     alert("사진 기반 AI 글 생성 완료! 사진은 직접 본문에 삽입해줘 🙂");
   }
 
-  async function handleGenerate() {
-    if (!keyword) {
-      alert("키워드를 입력해줘.");
+  async function handleGenerate(pick?: WritingPick, onStart?: () => void) {
+    if (writing.current || generatingFromImages || uploading || uploadingThumb ||
+        uploadingVideo || uploadingAiImages || saving || mosaicQueue.length) {
+      alert("진행 중인 작업이 끝나면 다시 눌러 주세요.");
       return;
     }
+    const term = (pick?.term ?? keyword).trim();
+    const name = pick?.name ?? branchName;
+    const showBody = () => requestAnimationFrame(() =>
+      document.getElementById("blog-editor")?.scrollIntoView({block:"start"}));
+    if (!term) return alert("키워드를 입력해 주세요.");
+    if (pick) {
+      if (pick.title === currentTitle && branchName === name && keyword === term) {
+        showBody();
+        return;
+      }
+      if (editingId || content || description || thumbnail || pendingImages.length || aiImages.length || pendingVideo) {
+        alert("작성 중인 글을 보호하기 위해 기존 본문으로 이동합니다. 저장하거나 새 글을 선택한 뒤 다시 시도해 주세요.");
+        showBody();
+        return;
+      }
+      if ((keyword || title || slug) && !confirm("작성 중인 키워드와 제목, 지점, 주소를 바꿀까요?")) return;
+    } else if ((title || content || description) && !confirm("현재 제목, 설명과 본문을 새 AI 글로 바꿀까요?")) return;
 
+    onStart?.();
+    writing.current = true;
     setGenerating(true);
-
-    const res = await fetch("/api/generate-post", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        keyword,
-        branch_name: branchName,
-      }),
-    });
-
-    setGenerating(false);
-
-    if (!res.ok) {
-      alert("AI 생성 실패 ㅠ");
-      return;
+    try {
+      const res = await fetch("/api/generate-post", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({keyword:term, branch_name:name, topic:pick?.title}),
+      });
+      const {post} = await res.json();
+      if (!res.ok || !post?.title?.trim() || !post.content?.replace(/<[^>]+>/g, "").trim()) throw Error();
+      if (pick) {
+        setBranchName(name);
+        setKeyword(term);
+        setSavedPost(null);
+      }
+      if (pick || (!editingId && !slugManuallyEdited.current)) {
+        const base = branchSlug(name);
+        const parts = String(post.slug ?? "").toLowerCase().split(/[^a-z0-9]+/)
+          .filter(part => part && !Object.hasOwn(branches, part) && part !== base);
+        const root = base + "-" + (parts.join("-") || "boxing-class");
+        let address = root;
+        for (let n = 2; posts.some(p => p.slug === address); n++) address = root + "-" + n;
+        setSlug(address);
+        slugManuallyEdited.current = true;
+      }
+      setGeneratedFor(pick);
+      setTitle(pick?.title ?? post.title);
+      setDescription(post.description || "");
+      setContent(post.content);
+      editorRef.current?.setContent(post.content);
+      if (!onStart) showBody();
+    } catch {
+      alert("홈페이지 본문을 만들지 못했어요. 입력한 내용은 그대로예요. 잠시 후 다시 눌러 주세요.");
+    } finally {
+      writing.current = false;
+      setGenerating(false);
     }
-
-    const data = await res.json();
-
-    setTitle(data.post.title);
-    setSlug(data.post.slug || makeSlug(data.post.title));
-    setDescription(data.post.description);
-    setContent(data.post.content);
-    editorRef.current?.setContent(data.post.content || "");
   }
 
   async function handleThumbnailUpload(file: File) {
@@ -467,7 +498,8 @@ export default function AdminPage() {
     void checkPublishedPost(path).then((status) => {
       setSavedPost((current) => current === saved ? { ...saved, ...status } : current);
     });
-
+    setGeneratedFor(undefined);
+    editorRef.current?.setContent("");
     setEditingId(null);
     setKeyword("");
     setTitle("");
@@ -483,6 +515,7 @@ export default function AdminPage() {
   }
 
   function handleEdit(post: any) {
+    setGeneratedFor(undefined);
     setSavedPost(null);
     setEditingId(post.id);
     setTitle(post.title);
@@ -542,20 +575,8 @@ export default function AdminPage() {
           {[[ "blog-title","제목"],["blog-editor","본문"],["blog-photo","사진"],["blog-publish","미리보기"],["blog-save","저장 이동"]].map(([id,label])=>
             <button type="button" key={id} onClick={()=>jumpTo(id)}>{label}</button>)}
         </nav>
-        <Today apply={p=>{
-          if(editingId || content || description || thumbnail || pendingImages.length || aiImages.length){
-            alert("작성 중인 글을 먼저 저장하고 새 글에서 다시 눌러 주세요.");
-            return;
-          }
-          if((keyword || title || slug) && !confirm("기존 키워드와 제목, 지점, 주소를 추천 내용으로 바꿀까요?")) return;
-          setBranchName(p.name);
-          setKeyword(p.term);
-          setTitle(p.title);
-          slugManuallyEdited.current=false;
-          setSlug(makeSlug(p.title));
-          if(window.matchMedia("(max-width:639px)").matches) jumpTo("blog-title");
-          else document.getElementById("promo-keyword")?.focus();
-        }}/>
+        <Today apply={handleGenerate} generating={generating} currentTitle={currentTitle} />
+        <div inert={generating}>
         <a href="/" className="mb-8 inline-block text-zinc-500">
           ← 메인으로
         </a>
@@ -611,7 +632,7 @@ export default function AdminPage() {
               />
 
               <button
-                onClick={handleGenerate}
+                onClick={() => void handleGenerate()}
                 disabled={generating}
                 className="rounded-2xl bg-[#FC5230] px-6 py-4 font-black disabled:opacity-50"
               >
@@ -696,34 +717,37 @@ export default function AdminPage() {
           </div>
 
           <div>
-            <label className="mb-2 block font-bold">Slug 주소</label>
+            <label className="mb-2 block font-bold">글 주소 (Slug)</label>
             <input
               value={slug}
               onChange={(e) => { slugManuallyEdited.current = true; setSlug(e.target.value); }}
               className="w-full rounded-2xl border border-zinc-200 bg-white p-4 outline-none focus:border-[#FC5230]"
-              placeholder="cheolsan-boxing-diet"
+              placeholder={slugSuggestions[0]}
             />
 
             <p className="mt-2 text-sm text-zinc-500">
               주소: /blog/{slug || "slug"}
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <details className="mt-3 text-sm text-zinc-700">
+              <summary className="cursor-pointer py-2">{branchName} 글 주소 예시</summary>
+              <div className="flex flex-wrap gap-2">
               {slugSuggestions.map((item) => (
                 <button
                   type="button"
                   key={item}
-                  onClick={() => setSlug(item)}
+                  onClick={() => {slugManuallyEdited.current = true; setSlug(item)}}
                   className={`rounded-full border px-4 py-2 text-sm font-bold transition ${
                     slug === item
                       ? "border-[#FC5230] bg-[#FC5230] text-white"
-                      : "border-zinc-200 bg-white text-zinc-300 hover:border-[#FC5230]"
+                      : "border-zinc-300 bg-white text-zinc-800 hover:border-[#FC5230]"
                   }`}
                 >
                   {item}
                 </button>
               ))}
-            </div>
+              </div>
+            </details>
           </div>
 
           <div>
@@ -857,7 +881,9 @@ export default function AdminPage() {
 
           <section id="blog-editor" aria-labelledby="blog-editor-heading" className="scroll-mt-4">
             <h2 id="blog-editor-heading" className="mb-2 font-bold">본문</h2>
+            {currentTitle && <p className="mb-3 text-sm font-semibold text-blue-900">{branchName} · {title}</p>}
             <div className="mb-2 flex flex-wrap gap-2">
+              {currentTitle && <a href="#daily" className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-3 text-sm font-bold text-white">↑ 오늘 할 일</a>}
               <a href="#blog-photo" className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-white px-3 text-sm font-bold">사진 넣기</a>
               <a href="#blog-video" className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-white px-3 text-sm font-bold">영상 넣기</a>
               <a href="#blog-publish" className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-white px-3 text-sm font-bold">미리보기·저장</a>
@@ -1293,6 +1319,7 @@ export default function AdminPage() {
                   setContent("");
                   setThumbnail("");
                   slugManuallyEdited.current = false;
+                  setGeneratedFor(undefined);
                   editorRef.current?.setContent("");
                 }}
                 className="rounded-full border border-zinc-200 px-8 py-5 text-lg font-black"
@@ -1364,6 +1391,7 @@ export default function AdminPage() {
             })()}
           </div>
         </section>
+        </div>
       </div>
     </main>
 

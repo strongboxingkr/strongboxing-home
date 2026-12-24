@@ -1,5 +1,6 @@
 "use client";
-import { blogFooter, withBlogFooter } from "./naverFooter";
+import { createPortal } from "react-dom";
+import NaverEditor, {generateNaverDraft, type NaverDraft} from "./naver-blog/NaverEditor";
 import {useEffect,useState,useRef} from "react";
 import {ArrowUpRight,Check,Copy,PenLine,ChevronRight,RefreshCw} from "lucide-react";
 import {steps,channels,copyFor,type Channel} from "./today/plan";
@@ -7,8 +8,14 @@ import type {Report} from "./today/route";
 import Summary from "./today/Summary";
 import s from "./today/day.module.css";
 
-type Pick={name:string;term:string;title:string};
-export default function Today({apply}:{apply:(p:Pick)=>void}){
+export type WritingPick={name:string;term:string;title:string};
+export default function Today({apply,generating,currentTitle}:{
+  apply:(p:WritingPick, onStart?:()=>void)=>Promise<void>; generating:boolean; currentTitle:string;
+}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const [naver,setNaver]=useState<NaverDraft>();
+ const [writing,setWriting]=useState(false);
+ const [naverError,reportNaverError]=useState("");
  const [data,setData]=useState<Report>();
  const [slug,select]=useState("");
  const [term,choose]=useState("");
@@ -22,7 +29,8 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  const [message,tell]=useState("");
  const [manual,setManual]=useState("");
  const [error,warn]=useState("");
- const [saving,lock]=useState(false);
+ const [savingLog,lock]=useState(false);
+ const saving=savingLog||writing||generating;
  const pending=useRef(false);
  async function reload(){
    const r=await fetch("/admin/today",{cache:"no-store"});
@@ -51,11 +59,32 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  const id=pinned?.topic??topic??choice.topic;
  const info=copyFor(b.slug,b.name,choice.term,id,channel??"home");
  const draftKey=[today,b.slug,choice.term,id].join("|")+"|";
- const footer=channel==="naver_blog"?blogFooter(b.slug,choice.term,draft):"";
+ const resume=naver?.branch===b.name && naver.keyword===choice.term && naver.topic===info.title;
+ const homeReady=currentTitle===info.title;
+ const pick={name:b.name,term:choice.term,title:info.title};
+ async function writeNaver(show=true){
+   if(saving || pending.current) return;
+   if(resume){if(show)dialog.current?.showModal();return}
+   if(show && naver && !confirm("다른 주제로 작성하면 열어둔 네이버 초안이 교체돼요. 계속할까요?"))return;
+   pending.current=true;
+   setWriting(true);
+   reportNaverError("");
+   tell("");
+   try{
+     const article=await generateNaverDraft(b.name,choice.term,info.title);
+     setNaver(article);
+     if(show) requestAnimationFrame(()=>{dialog.current?.showModal();dialog.current?.scrollTo(0,0)});
+   }catch{
+     reportNaverError("네이버 본문을 만들지 못했어요. 잠시 후 다시 눌러 주세요.");
+   }finally{
+     pending.current=false;
+     setWriting(false);
+   }
+ }
  const active=channel?checked.some(x=>x.channel===channel):false;
  const quiet=branches.filter(x=>x.quiet&&!done.some(d=>d.slug===x.slug));
  const declines=branches.flatMap(x=>x.choices.filter(t=>t.drop||t.dailyDrop)).length;
- const reset=()=>{open(undefined);change(undefined);tell("");cycle(0);setManual("");setDraft("")};
+ const reset=()=>{reportNaverError("");open(undefined);change(undefined);tell("");cycle(0);setManual("");setDraft("")};
  function pickBranch(value:string){select(value);choose("");reset()}
  async function copy(value:string,label:string){
    try{await navigator.clipboard.writeText(value);tell(label+" 복사 완료");setManual("")}
@@ -97,37 +126,58 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  {pinned&&<p>완료한 일이 있어 오늘은 이 주제로 이어가요.</p>}
  </div>
  {(choice.repeated||choice.similar||data.postError||choice.recentUse)&&<aside>{data.postError?"기존 글을 확인하지 못했어요.":choice.repeated?"최근 주제를 모두 다뤘어요. 새 사례로 바꿔 주세요.":choice.similar?"최근 비슷한 글 · "+choice.similar:"최근 14일 안에 홍보한 검색어예요."}</aside>}
- <p>{data.weekday===6?"일요일은 이번 달 성적표도 확인하세요. ":""}할 일을 눌러 작성하고, 게시한 뒤 완료를 체크하세요.</p>
+ <p>{data.weekday===6?"일요일은 이번 달 성적표도 확인하세요. ":""}{homeReady||resume?"아래에서 초안을 확인하세요. 실제로 게시한 뒤 완료를 체크하세요.":"지점과 주제를 확인하고 아래 버튼을 누르세요."}</p>
  {data.logError&&<aside>완료 기록을 열 수 없어 체크를 잠시 중지했어요.</aside>}
+ <div className={s.editor}>
+ {(!homeReady||!resume)&&<button type="button" className={s.main} disabled={saving} onClick={()=>{
+   if(homeReady) { void writeNaver(); return }
+   if(!resume && naver && !confirm("다른 주제의 네이버 글이 열려 있어요. 새 글로 교체할까요?"))return;
+   void apply(pick,()=>{if(!resume)void writeNaver(false)});
+ }}>
+ <PenLine size={17}/>{generating||writing?"AI가 본문을 작성하고 있어요…":homeReady?"네이버 글도 작성":resume?"홈페이지 글도 작성":"홈페이지 + 네이버 한 번에 작성"}
+ </button>}
+ {!(homeReady||resume||writing||generating)&&<p>선택한 주제로 AI 초안 2개를 만들어요. 자동 게시되지 않아요.</p>}
+ <div role="status" className="space-y-2">
+ {generating&&<span>홈페이지 작성 중…</span>}
+ {writing&&<span>네이버 블로그 작성 중…</span>}
+ {homeReady&&<button type="button" className="w-full border border-slate-300 bg-white py-3" onClick={()=>void apply(pick)}>홈페이지 본문 보기 <ChevronRight size={16}/></button>}
+ {resume&&<button type="button" className="w-full border border-slate-300 bg-white py-3" onClick={()=>dialog.current?.showModal()}>네이버 본문 보기 · 복사 <ChevronRight size={16}/></button>}
+ </div>
+ {naverError&&<div role="alert">{naverError}</div>}
+ </div>
  <div className={s.tasks}>
  {steps.map((key,i)=>{
  const ok=checked.some(t=>t.channel===key);
  return <div key={key}>
  <button type="button" className={s.task} aria-expanded={channel===key} disabled={saving} onClick={()=>begin(key)}>
  <span className={ok?s.yes:""}>{ok?<Check size={16}/>:i+1}</span>
- <strong>{channels[key]} {key==="home"?"글 작성":key==="instagram"?"문구 만들기":key==="naver_place"?"만들기":"문구 만들기"}</strong>
+ <strong>{channels[key]} {key==="home"||key==="naver_blog"?"글 작성":key==="instagram"?"문구 만들기":"만들기"}</strong>
  {ok&&<small>완료</small>}<ChevronRight size={18}/></button>
  {key===channel&&<div className={s.editor}>
- {key==="home"?<>
+ {key==="home"||key==="naver_blog"?<>
  <b>{info.title}</b>
- <p>지점, 제목, 키워드가 아래 편집기에 채워져요. 본문과 사진을 넣고 직접 게시하세요.</p>
- <button type="button" className={s.main} onClick={()=>apply({name:b.name,term:choice.term,title:info.title})}><PenLine size={16}/> 홈페이지 글 작성</button>
+ {key==="home"?<>
+ <p>기존 홈페이지 편집기에 제목, 글 주소, 설명과 본문을 채워요. 사진을 넣고 검토한 뒤 저장하세요.</p>
+ <button type="button" className={s.main} disabled={saving} onClick={()=>void apply(pick)}><PenLine size={16}/>{generating?"홈페이지 본문 작성 중…":homeReady?"작성 중인 본문 보기":"홈페이지 AI로 본문 작성"}</button>
+ </>:<>
+ <p>네이버 블로그 작성기에서 제목, 본문, 해시태그를 만들어요. 내용을 확인하고 복사해 네이버에 올려 주세요.</p>
+ <button type="button" className={s.main} disabled={saving} onClick={()=>void writeNaver()}><PenLine size={16}/>{writing?"네이버 본문 작성 중…":resume?"네이버 작성기 다시 열기":"네이버 AI로 본문 작성"}</button>
+ </>}
  </>:<>
  {key==="instagram"&&<p>영상 아이디어 · {info.shot}</p>}
  <textarea aria-label="홍보 문구" rows={7} value={draft} onChange={e=>{edits.current.set(draftKey+key,e.target.value);setDraft(e.target.value);tell("");setManual("")}}/>
- {footer && <details className="mb-2 text-sm"><summary>지점 안내 미리보기 · 복사할 때 자동 추가</summary><div className="whitespace-pre-wrap break-all py-2">{footer}</div></details>}
- <button type="button" className={s.main} disabled={!draft.trim()} onClick={()=>copy(key==="naver_blog"?withBlogFooter(draft,b.slug,choice.term):draft,"문구")}><Copy size={16}/> {footer?"문구 + 지점 안내 복사":"문구 복사"}</button>
+ <button type="button" className={s.main} disabled={!draft.trim()} onClick={()=>copy(draft,"문구")}><Copy size={16}/> 문구 복사</button>
  </>}
- <div className={s.tools}>
+ {key!=="home"&&<div className={s.tools}>
  <select aria-label="홍보 채널" value={source} onChange={e=>{setSource(e.target.value);tell("");setManual("")}}>
  <option value="naver_blog">네이버 블로그</option><option value="naver_place">네이버 플레이스</option><option value="instagram">인스타그램</option><option value="kakao">카카오톡</option>
  </select>
  <button type="button" onClick={()=>copy(link,"링크")}>홍보 링크 복사</button>
- </div>
+ </div>}
  {manual&&<textarea aria-label="직접 복사" readOnly value={manual} onFocus={e=>e.target.select()}/>}
  <b role="status">{message}</b>
- <p>{footer?"네이버 블로그용 홈페이지 링크가 포함돼요. 네이버 예약은 홈페이지 실적에 잡히지 않아요.":source==="instagram"?"링크를 프로필에 넣고 문구를 확인하세요.":"링크를 게시글 끝이나 예약 안내에 붙여 주세요. 이 링크로 들어온 홈페이지 예약을 구분해요."} 자동 게시되지 않아요.</p>
- <button type="button" disabled={saving||data.logError} className={s.finish} onClick={complete}><Check size={17}/>{saving?"저장 중":active?"완료 취소":"게시했어요 · 완료"}</button>
+ {key!=="home"&&<p>{key==="naver_blog"?"본문에 홈페이지 링크가 이미 있으면 따로 붙이지 않아도 돼요.":source==="instagram"?"링크를 프로필에 넣고 문구를 확인하세요.":"링크를 게시글 끝이나 예약 안내에 붙여 주세요."}</p>}
+ <button type="button" disabled={saving||data.logError} className={s.finish} onClick={complete}><Check size={17}/>{savingLog?"저장 중":active?"완료 취소":"게시했어요 · 완료"}</button>
  </div>}
  </div>
  })}
@@ -136,5 +186,13 @@ export default function Today({apply}:{apply:(p:Pick)=>void}){
  {declines>0&&<a href="/admin/insights#opportunities">하락한 검색어 {declines}개 · 자세히 보기 ↗</a>}
  {!data.logError&&!!quiet.length&&<aside>최근 7일 완료 기록 없음 · {quiet.map(v=>v.name).join(", ")}<br/>관리자에서 체크한 활동만 집계해요.</aside>}
  <Summary data={data} selected={b} term={choice.term}/>
+ {naver&&createPortal(
+   <dialog ref={dialog} aria-label="네이버 블로그 작성기" className="fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-6xl overscroll-contain bg-slate-100 text-slate-900 backdrop:bg-black/60">
+     <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-slate-900 px-4 py-2 text-sm font-bold text-white">
+       <span>네이버 블로그</span>
+       <button type="button" className="rounded-xl bg-white px-4 py-3 text-slate-900" onClick={()=>dialog.current?.close()}>오늘 할 일로 돌아가기</button>
+     </div>
+     <NaverEditor key={JSON.stringify([naver.branch,naver.keyword,naver.topic])} initial={naver}/>
+   </dialog>,document.body)}
  </section>
 }
