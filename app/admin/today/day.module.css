@@ -56,3 +56,22 @@
 @media(min-width:640px){.root .task{font-size:17px}.tools button{padding-inline:18px}.editor{padding:0 38px 22px}.links{justify-content:flex-start;gap:22px}}
 .hero a.hit{display:inline;min-height:0;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .root .task,.root summary{scroll-margin-block:20px 110px}
+
+.writers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin:16px 0}
+.writer,.written{background:white;border-radius:18px;border:1px solid var(--rule);overflow:hidden}
+.writer{display:flex;flex-direction:column}
+.writer>a{flex-direction:column;align-items:stretch;padding:15px 17px;color:white;gap:3px}
+.writer>a>span{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800}
+.writer>a svg:last-child{margin-left:auto}
+.writer small{font-size:13px;font-weight:500;color:white}
+.site{background:#b81728}
+.naver{background:#006c46}
+.subject{padding:14px 17px 8px;flex:1;font-weight:700}
+.writer button{align-self:flex-start;padding:0 17px 4px;color:#526179;font-size:14px}
+.writer button>span{border:1px solid #91a0ae;border-radius:5px;width:18px;height:18px;display:grid;place-items:center}
+.writer button[aria-pressed=true]{color:#006c46}
+.writer button[aria-pressed=true]>span{background:#006c46;color:white;border-color:#006c46}
+.written{padding:14px 17px}
+.written>div{font-size:14px;border-top:1px solid var(--rule);padding-top:8px;margin-top:8px}
+.written b{font-size:13px;color:#526179}
+@media(max-width:480px){.hero .tools select{max-width:100%;flex:1 1 0%;width:0;min-width:0}.hero .tools button{padding-inline:8px}}

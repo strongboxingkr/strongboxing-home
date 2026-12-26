@@ -1,4 +1,5 @@
 "use client";
+import type { WritingPick } from "../today/writing";
 import { blogFooter, withBlogFooter } from "../naverFooter";
 
 import { useEffect, useRef, useState } from "react";
@@ -72,7 +73,7 @@ const BRANCH_SEO_KEYWORDS: Record<string, string[]> = {
   ],
 };
 
-export async function generateNaverDraft(branch: string, keyword: string, topic: string, memo = "") {
+async function generateNaverDraft(branch: string, keyword: string, topic: string, memo = "") {
   const formData = new FormData();
   for (const [key, value] of Object.entries({branch, keyword, topic, memo})) formData.append(key, value);
   const res = await fetch("/api/naver-blog-ai", {method:"POST", body:formData});
@@ -84,27 +85,25 @@ export async function generateNaverDraft(branch: string, keyword: string, topic:
   return {branch, keyword, topic, title:String(draft.title), body:String(draft.body), tags};
 }
 
-export type NaverDraft = Awaited<ReturnType<typeof generateNaverDraft>>;
-
-export default function NaverEditor({initial}: {initial?: NaverDraft}) {
+export default function NaverEditor({pick,back="/admin"}:{pick?:WritingPick;back?:string}) {
   const result = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [posts, setPosts] = useState<any[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  const [branchName, setBranchName] = useState(initial?.branch ?? "철산점");
+  const [branchName, setBranchName] = useState(pick?.name ?? "철산점");
   const [postNo, setPostNo] = useState("");
-  const [keyword, setKeyword] = useState(initial?.keyword ?? "");
-  const [topic, setTopic] = useState(initial?.topic ?? "");
+  const [keyword, setKeyword] = useState(pick?.term ?? "");
+  const [topic, setTopic] = useState(pick?.title ?? "");
   const [memo, setMemo] = useState("");
   const [seoKeywords, setSeoKeywords] = useState(
-    BRANCH_SEO_KEYWORDS[initial?.branch ?? "철산점"]?.join(", ") ?? ""
+    BRANCH_SEO_KEYWORDS[pick?.name ?? "철산점"]?.join(", ") ?? ""
   );
 
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [content, setContent] = useState(initial?.body ?? "");
-  const [hashtags, setHashtags] = useState(initial?.tags ?? "");
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [hashtags, setHashtags] = useState("");
   const [media, setMedia] = useState<MediaItem[]>([]);
 
   const [loading, setLoading] = useState(false);
@@ -112,8 +111,8 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    if (!initial) void loadPosts();
-  }, [initial]);
+    void loadPosts();
+  }, []);
 
   // 지점 변경 시 — 편집 중이 아닐 때만 기본 키워드 자동 채우기
   useEffect(() => {
@@ -251,14 +250,9 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
         return;
       }
 
-      if (initial) {
-        setEditingId(editingId ?? data.id);
-        alert("관리자에 저장했어요. 본문은 그대로 복사할 수 있어요.");
-      } else {
-        alert(editingId ? "수정 완료!" : "저장 완료!");
-        resetForm();
-      }
-      if (!initial) void loadPosts();
+      setEditingId(editingId ?? data.id);
+      alert("관리자에 저장했어요. 네이버에는 직접 복사해서 올려 주세요.");
+      void loadPosts();
     } catch {
       alert("저장 결과를 확인할 수 없어요. 저장된 글 목록을 확인해 주세요.");
     } finally {
@@ -268,6 +262,8 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
 
   function handleEdit(post: any) {
     setEditingId(post.id);
+    setTopic("");
+    setMemo("");
     setTitle(post.title || "");
     setBranchName(post.branch_name || "철산점");
     setKeyword(post.keyword || "");
@@ -312,7 +308,7 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
 
   function resetForm() {
     setEditingId(null);
-    setBranchName(initial?.branch ?? "철산점");
+    setBranchName(pick?.name ?? "철산점");
     setPostNo("");
     setKeyword("");
     setTopic("");
@@ -321,7 +317,7 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
     setContent("");
     setHashtags("");
     setMedia([]);
-    setSeoKeywords(BRANCH_SEO_KEYWORDS[initial?.branch ?? "철산점"]?.join(", ") ?? "");
+    setSeoKeywords(BRANCH_SEO_KEYWORDS[pick?.name ?? "철산점"]?.join(", ") ?? "");
   }
 
   const footer = blogFooter(branchName, keyword, content);
@@ -335,29 +331,22 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
   return (
     <main inert={loading || saving} className="min-h-screen bg-[#F5F7FA] px-3 py-5 sm:px-6 sm:py-12 text-zinc-900 [overflow-wrap:anywhere]">
       <div className="mx-auto max-w-6xl">
-        {!initial && <a href="/admin" className="mb-6 inline-block text-zinc-600">
-        ← 관리자 메인
-        </a>}
-
-        <p className="mb-3 text-sm font-black tracking-[0.3em] text-[#FC5230]">
-        NAVER BLOG
-        </p>
-
-        <h1 className="mb-3 text-3xl sm:text-5xl font-black text-zinc-900 tracking-[-0.06em]">
-        네이버 블로그 작성
+        <a href={back} onClick={e=>{if((title||content||hashtags||memo||media.length) && !confirm("저장하지 않은 내용은 사라져요. 오늘 할 일로 돌아갈까요?"))e.preventDefault()}} className="mb-5 inline-block py-2 font-semibold text-slate-600">← 오늘 할 일</a>
+        <h1 className="mb-2 text-3xl sm:text-4xl font-black tracking-tight">
+          {editingId ? "네이버 블로그 글 수정" : "네이버 블로그 글쓰기"}
         </h1>
-
-        <p className="mb-5 text-sm text-zinc-600">
-        {initial ? "제목을 복사하고 본문 아래에서 지점 안내와 태그까지 함께 복사하세요." : "AI 생성 · 직접 작성 · 사진 · 영상 첨부"}
-        </p>
-
+        <p className="mb-4 text-sm text-slate-600">사진과 수업 이야기를 담아 보세요. 저장한 초안은 복사해서 네이버에 올려 주세요.</p>
+        <div className="mb-4 flex flex-wrap gap-4 text-sm font-bold text-emerald-800">
+          <a href="#naver-saved">저장한 초안 보기 ↓</a>
+          <a href="#naver-result">직접 쓰기 ↓</a>
+        </div>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <aside className={"min-w-0 space-y-5 rounded-3xl border border-zinc-200 bg-white p-4 sm:p-6 " + (initial ? "order-last lg:order-first" : "")}>
+          <aside className="min-w-0 space-y-4 rounded-3xl border border-zinc-200 bg-white p-4 sm:p-6">
             <div>
               <label className="mb-2 block font-bold">지점</label>
               <select
                 value={branchName}
-                onChange={(e) => setBranchName(e.target.value)}
+                aria-label="지점" onChange={e=>{setBranchName(e.target.value);if(keyword===pick?.term)setKeyword("");if(topic===pick?.title)setTopic("")}}
                 className="w-full rounded-2xl border border-zinc-200 bg-white p-4"
               >
                 <option>철산점</option>
@@ -369,18 +358,7 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
             </div>
 
             <div>
-              <label className="mb-2 block font-bold">글 번호</label>
-              <input
-                value={postNo}
-                onChange={(e) => setPostNo(e.target.value)}
-                placeholder="예: 001"
-                className="w-full rounded-2xl border border-zinc-200 bg-white p-4"
-              />
-              <p className="mt-1 text-xs text-zinc-400">사진이 naver-blog/지점/글번호/ 폴더에 저장됩니다</p>
-            </div>
-
-            <div>
-              <label className="mb-2 block font-bold">ai 키워드</label>
+              <label className="mb-2 block font-bold">AI 키워드</label>
               <input
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
@@ -391,7 +369,7 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
 
             <div>
               <label className="mb-2 block font-bold">글 주제</label>
-              <input
+              <textarea rows={2} aria-label="글 주제"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="예: 초보자 복싱 입문"
@@ -404,10 +382,19 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
               <textarea
                 value={memo}
                 onChange={(e) => setMemo(e.target.value)}
-                placeholder="글에 담을 수업 내용이나 말투"
-                className="h-28 w-full rounded-2xl border border-zinc-200 bg-white p-4"
+                placeholder="오늘 실제로 한 운동이나 사진 속 장면을 적어 주세요."
+                className="h-24 w-full rounded-2xl border border-zinc-200 bg-white p-4"
               />
             </div>
+            <button
+              onClick={handleAI}
+              disabled={loading}
+              className="w-full rounded-full bg-[#006c46] px-6 py-4 font-black text-white disabled:opacity-50"
+            >
+              {loading ? "AI 작성 중..." : "네이버 AI 글 생성"}
+            </button>
+
+
 
             <div>
               <div className="mb-2 flex items-center justify-between">
@@ -447,13 +434,16 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
               )}
             </div>
 
-            <button
-              onClick={handleAI}
-              disabled={loading}
-              className="w-full rounded-full bg-[#FC5230] px-6 py-4 font-black text-white disabled:opacity-50"
-            >
-              {loading ? "AI 작성 중..." : "AI로 글 생성"}
-            </button>
+            <div>
+              <label className="mb-2 block font-bold">글 번호</label>
+              <input
+                value={postNo}
+                onChange={(e) => setPostNo(e.target.value)}
+                placeholder="예: 001"
+                className="w-full rounded-2xl border border-zinc-200 bg-white p-4"
+              />
+              <p className="mt-1 text-xs text-zinc-400">사진이 naver-blog/지점/글번호/ 폴더에 저장됩니다</p>
+            </div>
 
             <div className="border-t border-zinc-200 pt-5">
               <label className="mb-2 block font-bold">사진/영상 삽입</label>
@@ -492,9 +482,9 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
             </button>
           </aside>
 
-          <section ref={result} className="min-w-0 space-y-4 scroll-mt-16">
+          <section id="naver-result" ref={result} className="min-w-0 space-y-4 scroll-mt-16">
             <div className="rounded-3xl border border-zinc-200 bg-white p-4 sm:p-6">
-              {initial && <p className="mb-3 text-sm font-bold text-blue-900">{branchName} · {keyword}</p>}
+              {keyword && <p className="mb-3 text-sm font-bold text-emerald-800">{branchName} · {keyword}</p>}
               <button type="button" disabled={!title} onClick={() => copy(title)} className="float-right mb-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm font-bold text-zinc-900">제목 복사</button>
               <label className="mb-2 block font-bold">제목</label>
               <textarea rows={2} aria-label="네이버 블로그 제목"
@@ -584,13 +574,13 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 rounded-full bg-[#FC5230] px-8 py-5 text-lg font-black text-white disabled:opacity-50"
+                className="flex-1 rounded-full bg-[#006c46] px-5 py-4 text-lg font-black text-white disabled:opacity-50"
               >
                 {saving ? "저장 중..." : editingId ? "수정 저장" : "관리자에 저장"}
               </button>
 
               <button
-                hidden={!!initial} onClick={resetForm}
+                onClick={resetForm}
                 className="rounded-full border border-zinc-200 px-5 py-4 text-lg font-black text-zinc-800"
               >
                 새 글
@@ -599,7 +589,7 @@ export default function NaverEditor({initial}: {initial?: NaverDraft}) {
           </section>
         </div>
 
-        <section className="mt-16" hidden={!!initial}>
+        <section id="naver-saved" className="mt-12 scroll-mt-4">
           <h2 className="mb-6 text-3xl font-black text-zinc-900">저장된 네이버 블로그 글</h2>
 
           <div className="space-y-4">

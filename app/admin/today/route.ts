@@ -43,19 +43,26 @@ async function competitors(today:string){
 }
 async function report(){
   const {branches,today,unavailable}=await getStats();
-  const [log,articles,peers]=await Promise.all([
+  const [log,articles,peers,naver]=await Promise.all([
     readLog(today).catch(()=>null),
     db.query<(RowDataPacket & Article)[]>(`SELECT branch_name,title,DATE_FORMAT(DATE_ADD(created_at, INTERVAL 9 HOUR),'%Y-%m-%d') AS day
       FROM homepage_posts WHERE created_at>=UTC_TIMESTAMP()-INTERVAL 32 DAY`).then(([rows])=>rows).catch(()=>null),
-    competitors(today)
+    competitors(today),
+    db.query<(RowDataPacket & {branch_name:string;title:string})[]>(`SELECT branch_name,title FROM naver_blog_posts
+      WHERE created_at>=TIMESTAMP(?) - INTERVAL 9 HOUR AND created_at<TIMESTAMP(?) + INTERVAL 15 HOUR
+      ORDER BY created_at DESC`,[today,today]).then(([rows])=>rows).catch(()=>null)
   ]);
+  const savedToday=[
+    ...(articles??[]).filter(a=>a.day===today).map(({branch_name,title})=>({branch_name,title,channel:"home"})),
+    ...(naver??[]).map(({branch_name,title})=>({branch_name,title,channel:"naver_blog"})),
+  ];
   const done=log??[];
   const items=branches.map(b=>suggest(b,today,done,articles??[]));
   const weekday=(new Date(today).getUTCDay()+6)%7;
   const order=items.slice().sort((a,b)=>b.priority-a.priority);
   const active=items.find(b=>{const n=done.filter(d=>d.day===today&&d.slug===b.slug).length;return n>0&&n<steps.length});
   const picked=active??items[weekday]??order[0];
-  return {today,weekday,pick:picked.slug,branches:items,done:done.filter(d=>d.day===today),unavailable,logError:!log,postError:!articles,peers};
+  return {today,weekday,savedToday,pick:picked.slug,branches:items,done:done.filter(d=>d.day===today),unavailable,logError:!log,postError:!articles,peers};
 }
 export type Report=Awaited<ReturnType<typeof report>>;
 export async function GET(){

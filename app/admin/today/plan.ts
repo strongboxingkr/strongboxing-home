@@ -21,12 +21,24 @@ const topics = [
 ] as const;
 export const topicCount=topics.length;
 
+// Pair each visit guide with a different, photographable story.
+const stories = [
+  "링 옆에서 만나는 첫 미트 수업",
+  "글러브를 끼기 전 손에 감는 붕대 이야기",
+  "줄넘기부터 샌드백까지, 한 번의 운동 풍경",
+  "코치와 마주 보고 첫 스텝을 맞추는 순간",
+  "거울 앞에서 기본 자세를 잡아 보는 시간",
+  "아이들이 미트에 한 번씩 도전하는 모습",
+  "샌드백 앞에서 내 리듬을 찾는 과정",
+  "체육관 문을 열면 가장 먼저 보이는 풍경",
+] as const satisfies {length: typeof topicCount};
+
 export function copyFor(slug:string,name:string,term:string,id:number,channel:Channel){
   const [title,body,shot]=topics[id];
   const brand="스트롱복싱 "+name;
   const link="https://strongboxing.kr/"+slug+"?"+new URLSearchParams({utm_source:channel,utm_medium:"social",utm_campaign:"local_"+slug,utm_term:term});
   const action="체험이나 방문 상담은 아래에서 예약해 주세요.";
-  const heading=term+", "+title;
+  const heading=term+", "+(channel==="naver_blog"?stories[id]:title);
   const draft={
     home:heading,
     naver_blog:heading+"\n\n안녕하세요. "+brand+"입니다.\n"+term+"을 알아보는 분들께 오늘은 ‘"+shot+"’ 이야기를 전해요.\n\n"+body+"\n\n"+action,
